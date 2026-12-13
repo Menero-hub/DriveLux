@@ -395,6 +395,26 @@ function patchFrontendForBasePath() {
         writeFileSync(heroCss, readFileSync(heroCss, 'utf8')
             .replace(`url('/picture/branding/hero.webp')`, `url('../../picture/branding/hero.webp')`), 'utf8');
     }
+
+    if (configuredBase) {
+        const rewritePicturePaths = dir => {
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    rewritePicturePaths(full);
+                } else if (['.js', '.html', '.css'].includes(extname(entry.name))) {
+                    const text = readFileSync(full, 'utf8');
+                    const updated = text
+                        .replace(/(["'`])\/picture\//g, `$1${configuredBase}/picture/`)
+                        .replace(/url\(\/picture\//g, `url(${configuredBase}/picture/`);
+                    if (updated !== text) writeFileSync(full, updated, 'utf8');
+                }
+            }
+        };
+        for (const folder of ['js', 'html', 'css', 'backend-runtime']) {
+            rewritePicturePaths(join(outDir, folder));
+        }
+    }
 }
 patchFrontendForBasePath();
 
