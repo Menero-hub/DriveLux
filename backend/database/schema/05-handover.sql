@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS inspections (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  booking_id INTEGER NOT NULL REFERENCES bookings(id),
+  type TEXT NOT NULL CHECK(type IN ('PICKUP','RETURN')),
+  mileage INTEGER NOT NULL DEFAULT 0, fuel INTEGER NOT NULL DEFAULT 100,
+  notes TEXT NOT NULL DEFAULT '', license_checked INTEGER NOT NULL DEFAULT 0,
+  owner_confirmed INTEGER NOT NULL DEFAULT 0,
+  renter_confirmed INTEGER NOT NULL DEFAULT 0,
+  extra_fee INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(booking_id,type)
+);

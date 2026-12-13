@@ -1,0 +1,151 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 22px;
+  min-height: 45px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  transition: transform .18s,background .18s,border-color .18s,box-shadow .18s;
+  white-space: nowrap;
+}
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn-primary {
+  background: var(--gold-light);
+  color: #1e2524;
+}
+.btn-primary:hover {
+  background: #efce8d;
+  box-shadow: 0 8px 26px rgba(213,168,88,.24);
+}
+.btn-dark {
+  background: var(--dark);
+  color: #fff;
+}
+.btn-dark:hover {
+  background: #2c3838;
+}
+.btn-outline {
+  border-color: #d6dcd7;
+  background: #fff;
+  color: var(--ink);
+}
+.btn-outline:hover {
+  border-color: var(--gold);
+}
+.btn-ghost {
+  color: inherit;
+  background: transparent;
+}
+.btn-small {
+  min-height: 37px;
+  padding: 8px 13px;
+  font-size: 12px;
+}
+.btn-full {
+  width: 100%;
+}
+.btn-danger {
+  color: #a73a37;
+  background: #fff2f1;
+  border-color: #f0caca;
+}
+.btn-success {
+  color: #1d6546;
+  background: #e9f5ed;
+  border-color: #cdebd4;
+}
+.label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6e7b77;
+  display: block;
+  margin-bottom: 7px;
+}
+.field {
+  width: 100%;
+  border: 1px solid #e0e6e1;
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px 13px;
+  min-height: 46px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s,box-shadow .15s;
+}
+.field:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(217,181,119,.15);
+}
+.field::placeholder {
+  color: #aab4b1;
+}
+.field:disabled {
+  background: #f2f2ef;
+}
+.field-group {
+  margin-bottom: 15px;
+}
+.field-hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 13px;
+}
+.form-grid>* {
+  min-width: 0;
+}
+textarea.field {
+  min-height: 100px;
+  resize: vertical;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 100px;
+  background: #f1f3ef;
+  color: #65746f;
+  font-size: 11px;
+  font-weight: 800;
+}
+.chip-gold {
+  background: #fcf0d8;
+  color: #98723a;
+}
+.chip-green {
+  background: #e7f5eb;
+  color: #2a7652;
+}
+.chip-red {
+  background: #fcebea;
+  color: #a64e4b;
+}
+.chip-blue {
+  background: #edf3fd;
+  color: #4d73a0;
+}
+.pill-button {
+  border: 1px solid #dce2dd;
+  background: #fff;
+  padding: 9px 14px;
+  border-radius: 100px;
+  font-weight: 700;
+  transition: .2s;
+  color: #56645e;
+}
+.pill-button:hover,.pill-button.active {
+  background: var(--dark);
+  color: white;
+  border-color: var(--dark);
+}

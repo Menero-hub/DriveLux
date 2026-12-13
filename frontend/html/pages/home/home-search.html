@@ -1,0 +1,28 @@
+<div class="booking-search-wrap">
+<div class="container">
+<form class="booking-search" data-form="home-search">
+<div class="search-item">
+<label class="label">{{iconPin}} Địa điểm nhận xe</label>
+<select name="city" class="field" aria-label="Địa điểm nhận xe">
+<option value="">Toàn quốc</option>{{content02}}</select>
+</div>
+<div class="search-item">
+<label class="label">{{iconCalendar}} Ngày nhận xe</label>
+<input class="field" type="date" name="pickupDate" min="{{nextDateContent}}" value="{{nextDateContent5}}" required />
+</div>
+<div class="search-item">
+<label class="label">{{iconClock}} Giờ nhận xe</label>
+<input class="field" type="time" name="pickupTime" value="09:00" required />
+</div>
+<div class="search-item">
+<label class="label">{{iconCalendar7}} Ngày trả xe</label>
+<input class="field" type="date" name="returnDate" min="{{nextDateContent8}}" value="{{nextDateContent9}}" required />
+</div>
+<div class="search-item">
+<label class="label">{{iconClock10}} Giờ trả xe</label>
+<input class="field" type="time" name="returnTime" value="09:00" required />
+</div>
+<button type="submit" class="btn btn-primary search-submit">{{iconSearch}} Tìm xe</button>
+</form>
+</div>
+</div>

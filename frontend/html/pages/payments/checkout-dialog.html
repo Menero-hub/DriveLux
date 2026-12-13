@@ -1,0 +1,17 @@
+<div class="checkout-heading"><span class="preview-badge">THANH TOÁN CHUYẾN ĐI</span><h2>Lựa chọn thanh toán</h2><p>Chọn thời điểm và phương thức phù hợp với hành trình.</p></div>
+<form data-form="payment-choice" data-id="{{id}}">
+<div class="checkout-grid"><div class="checkout-options">
+<fieldset><legend><span class="checkout-step">1</span>Thời điểm thanh toán</legend><div class="payment-options">
+<label class="payment-choice"><input type="radio" name="timing" value="BEFORE_PICKUP" {{beforeChecked}} required><span><strong>Trước khi nhận xe</strong><small>Hoàn tất thanh toán trước giờ nhận</small></span></label>
+<label class="payment-choice"><input type="radio" name="timing" value="AT_PICKUP" {{pickupChecked}}><span><strong>Khi nhận xe</strong><small>Thanh toán tại điểm bàn giao</small></span></label>
+</div></fieldset>
+<fieldset><legend><span class="checkout-step">2</span>Phương thức thanh toán</legend><div class="payment-options">
+<label class="payment-choice"><input type="radio" name="method" value="CASH" {{cashChecked}} required><span><strong>Tiền mặt</strong><small>Giao trực tiếp cho chủ xe</small></span></label>
+<label class="payment-choice"><input type="radio" name="method" value="BANK_TRANSFER" {{bankChecked}}><span><strong>Chuyển khoản</strong><small>Chuyển đến tài khoản nhận tiền</small></span></label>
+</div></fieldset>
+<div class="payment-instructions" data-payment-instructions aria-live="polite"></div>
+<p class="payment-help">Lưu lựa chọn không có nghĩa là đã thanh toán. Chỉ ghi nhận đã trả sau khi xác nhận nhận đủ tiền.</p>
+</div><aside class="checkout-summary"><span class="label">Chi tiết chuyến đi</span><h3 translate="no">{{carName}}</h3><p class="small muted" translate="no">{{reference}}</p><div class="price-lines">
+<div class="price-line"><span>Tiền thuê</span><strong>{{rental}}</strong></div><div class="price-line"><span>Phí dịch vụ và bảo hiểm</span><strong>{{fees}}</strong></div><div class="price-line"><span>Phí giao xe</span><strong>{{delivery}}</strong></div><div class="price-line"><span>Tiền cọc</span><strong>{{deposit}}</strong></div><div class="price-line price-total"><span>Tổng thanh toán</span><strong>{{total}}</strong></div></div>{{currencyBox}}</aside></div>
+<div class="checkout-footer"><button type="button" class="btn btn-outline" data-action="close-dialog">Để sau</button><button type="submit" class="btn btn-primary">Lưu lựa chọn thanh toán</button></div>
+</form>

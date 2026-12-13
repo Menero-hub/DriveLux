@@ -1,0 +1,88 @@
+<div class="portal-card">
+<h3>Thông tin xe cho thuê</h3>
+<p class="muted" style="margin-bottom:18px">Xe mới sẽ ở trạng thái chờ quản trị viên duyệt. Vui lòng khai báo đúng thời hạn giấy tờ xe để được duyệt đăng.</p>
+<form data-form="new-car">
+<div class="form-grid">
+<div class="field-group">
+<label class="label">Hãng xe *</label>
+<input name="brand" class="field" required placeholder="Toyota" />
+</div>
+<div class="field-group">
+<label class="label">Dòng xe *</label>
+<input name="model" class="field" required placeholder="Corolla Cross" />
+</div>
+<div class="field-group">
+<label class="label">Năm sản xuất *</label>
+<input name="year" class="field" type="number" min="2000" max="2027" required value="2024" />
+</div>
+<div class="field-group">
+<label class="label">Số chỗ *</label>
+<input name="seats" class="field" type="number" min="2" max="16" value="5" required />
+</div>
+<div class="field-group">
+<label class="label">Phân loại *</label>
+<select name="category" class="field">{{content01}}</select>
+</div>
+<div class="field-group">
+<label class="label">Hộp số *</label>
+<select name="transmission" class="field">
+<option>Tự động</option>
+<option>Số sàn</option>
+</select>
+</div>
+<div class="field-group">
+<label class="label">Nhiên liệu *</label>
+<select name="fuel" class="field">
+<option>Xăng</option>
+<option>Dầu</option>
+<option>Điện</option>
+<option>Hybrid</option>
+</select>
+</div>
+<div class="field-group">
+<label class="label">Thành phố *</label>
+<select name="city" class="field">{{content02}}</select>
+</div>
+<div class="field-group">
+<label class="label">Điểm nhận xe *</label>
+<input name="location" class="field" required placeholder="Cầu Giấy, Hà Nội" />
+</div>
+<div class="field-group">
+<label class="label">Giá thuê ngày thường (VND) *</label>
+<input name="priceDay" type="number" class="field" min="100000" required value="900000" />
+</div>
+<div class="field-group">
+<label class="label">Giá thuê cuối tuần (VND) *</label>
+<input name="weekendPrice" type="number" class="field" min="100000" required value="1000000" />
+</div>
+<div class="field-group">
+<label class="label">Tiền cọc (VND) *</label>
+<input name="deposit" type="number" class="field" min="0" required value="3000000" />
+</div>
+<div class="field-group">
+<label class="label">Giới hạn km mỗi ngày</label>
+<input name="kmLimit" type="number" class="field" min="50" value="300" />
+</div>
+<div class="field-group">
+<label class="label">Phí giao xe (VND)</label>
+<input name="deliveryFee" type="number" class="field" min="0" value="100000" />
+</div>
+<div class="field-group">
+<label class="label">Ngày hết hạn bảo hiểm *</label>
+<input name="insuranceExpiry" type="date" class="field" required min="{{nextDateContent}}" value="2028-12-31" />
+</div>
+<div class="field-group">
+<label class="label">Ngày hết hạn đăng kiểm *</label>
+<input name="inspectionExpiry" type="date" class="field" required min="{{nextDateContent4}}" value="2028-12-31" />
+</div>
+<div class="field-group" style="grid-column:1/-1">
+<label class="label">Mô tả xe</label>
+<textarea name="description" class="field" placeholder="Mô tả trải nghiệm và tiện nghi của xe...">
+</textarea>
+</div>
+</div>
+<label class="checkbox-line">
+<input type="checkbox" name="instantBook" /> Cho phép đặt nhanh (không cần chủ xe phê duyệt từng yêu cầu)</label>
+<button type="submit" class="btn btn-primary">{{iconPlus}} Gửi xe chờ duyệt</button>
+</form>
+</div>

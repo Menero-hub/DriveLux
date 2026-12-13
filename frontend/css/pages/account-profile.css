@@ -1,0 +1,45 @@
+.profile-card {
+  max-width: 760px;
+}
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  font-size: 26px;
+  flex-shrink: 0;
+  border-radius: 18px;
+}
+.profile-summary h2 {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+.profile-summary p {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+.profile-security {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.profile-security h3 {
+  margin-bottom: 7px;
+}
+.profile-security .btn {
+  flex-shrink: 0;
+}
+.profile-card .field[readonly] {
+  background: #f6f7f4;
+  color: #77847d;
+}

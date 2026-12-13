@@ -1,0 +1,181 @@
+@media(max-width:620px) {
+  .container {
+    padding: 0 17px;
+  }
+  .section {
+    padding: 66px 0;
+  }
+  .section-header {
+    align-items: start;
+    gap: 16px;
+    flex-direction: column;
+  }
+  .site-header .nav-inner {
+    height: 66px;
+  }
+  .topnote {
+    font-size: 10px;
+  }
+  .logo {
+    font-size: 20px;
+  }
+  .hero {
+    min-height: 560px;
+  }
+  .hero-bg {
+    background-position: 60% center;
+    opacity: .76;
+  }
+  .hero::after {
+    background: linear-gradient(90deg,#0f1719 0%,#0f1719e8 32%,#0f171982 100%);
+  }
+  .hero-content {
+    padding-top: 75px;
+    padding-bottom: 150px;
+  }
+  .hero h1 {
+    font-size: 45px;
+    max-width: 500px;
+  }
+  .hero p {
+    font-size: 13px;
+  }
+  .hero-trust {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .booking-search-wrap {
+    margin-top: -82px;
+  }
+  .booking-search {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    padding: 17px;
+    gap: 8px;
+  }
+  .search-item {
+    padding: 7px;
+    border: 1px solid #eef0ec;
+    border-radius: 8px;
+  }
+  .search-item:first-child {
+    padding-left: 7px;
+    grid-column: span 2;
+  }
+  .search-item:nth-child(3) {
+    border: 1px solid #eef0ec;
+  }
+  .search-item .field {
+    min-height: 28px;
+  }
+  .search-submit {
+    grid-column: span 2;
+    min-height: 47px;
+  }
+  .trust-band {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 32px;
+    text-align: left;
+  }
+  .category-list {
+    grid-template-columns: repeat(2,1fr);
+    gap: 10px;
+  }
+  .car-grid,.listing-main .car-grid {
+    grid-template-columns: 1fr;
+  }
+  .car-photo,.listing-main .car-photo {
+    height: 216px;
+  }
+  .listing-main .card-body {
+    padding: 20px;
+  }
+  .why-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .owner-promo-content {
+    padding: 32px 24px;
+  }
+  .owner-promo h2 {
+    font-size: 30px;
+  }
+  .footer-grid {
+    grid-template-columns: repeat(2,1fr);
+    gap: 25px;
+  }
+  .footer-grid>div:first-child {
+    grid-column: span 2;
+  }
+  .footer-bottom {
+    flex-direction: column;
+  }
+  .page-banner {
+    padding: 38px 0;
+  }
+  .listing-layout {
+    padding-top: 20px;
+  }
+  .listing-top {
+    flex-wrap: wrap;
+  }
+  .listing-top .field {
+    width: 100%;
+  }
+  .detail-title-row {
+    flex-wrap: wrap;
+  }
+  .detail-title-row h1 {
+    font-size: 30px;
+  }
+  .spec-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+  .feature-list {
+    grid-template-columns: 1fr;
+  }
+  .portal-main {
+    padding: 25px 16px 60px;
+  }
+  .portal-heading h1 {
+    font-size: 25px;
+  }
+  .stats-grid {
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 16px;
+  }
+  .stat-card strong {
+    font-size: 21px;
+  }
+  .booking-card {
+    grid-template-columns: 95px 1fr;
+    gap: 11px;
+  }
+  .booking-card img {
+    width: 95px;
+    height: 85px;
+  }
+  .booking-card .btn {
+    grid-column: span 2;
+  }
+  .modal {
+    padding: 28px 20px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .booking-detail-hero {
+    align-items: start;
+    flex-direction: column;
+  }
+  .timeline-node {
+    font-size: 9px;
+  }
+  .portal-card {
+    padding: 18px;
+  }
+}

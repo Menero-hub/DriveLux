@@ -1,0 +1,23 @@
+.hero-carousel>.hero-control--previous,.hero-carousel>.hero-control--next { position:absolute; z-index:5; top:46%; width:48px; height:48px; transform:translateY(-50%); box-shadow:0 5px 25px #00000035; }
+.hero-carousel>.hero-control--previous { left:16px; }
+.hero-carousel>.hero-control--next { right:16px; }
+.hero-carousel>.hero-control--previous:hover,.hero-carousel>.hero-control--next:hover { transform:translateY(-50%) scale(1.04); }
+.hero-controls { justify-content:center; gap:13px; pointer-events:none; }
+.hero-controls button { pointer-events:auto; }
+.hero-pagination { max-width:165px; flex:none; width:165px; gap:12px; }
+.hero-page { padding:16px 0; min-height:40px; }
+.hero-page-track { height:3px; margin:0; border-radius:5px; }
+.hero-controls-end { width:auto; }
+.hero-autoplay { margin:0; }
+@media(max-width:1190px) and (min-width:621px) { .hero-carousel .hero-content { padding-left:75px; padding-right:75px; } }
+@media(max-width:620px) {
+ .hero-carousel>.hero-control--previous,.hero-carousel>.hero-control--next { top:auto; bottom:153px; width:42px; height:42px; transform:none; }
+ .hero-carousel>.hero-control--previous { left:10px; } .hero-carousel>.hero-control--next { right:10px; }
+ .hero-carousel>.hero-control--previous:hover,.hero-carousel>.hero-control--next:hover { transform:none; }
+ .hero-controls { bottom:145px; flex-wrap:nowrap; gap:8px; padding-left:65px; padding-right:65px; }
+ .hero-pagination { flex-basis:auto; width:130px; max-width:130px; gap:10px; }
+ .hero-controls-end { width:auto; justify-content:initial; } .hero-autoplay { width:32px; }
+}
+@media(prefers-reduced-motion:reduce) { .hero-carousel>.hero-control--previous:hover,.hero-carousel>.hero-control--next:hover { transform:translateY(-50%); } }
+
+@media(prefers-reduced-motion:reduce) and (max-width:620px) { .hero-carousel>.hero-control--previous:hover,.hero-carousel>.hero-control--next:hover { transform:none; } }

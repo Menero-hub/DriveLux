@@ -1,0 +1,33 @@
+export const paths = {
+    wallet: '<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 8V5a2 2 0 0 1 2-2h13v3m-2 6h6v5h-6z"/>',
+
+    car: '<path d="M5 17h14l1 3H4l1-3Zm-2-4 2-6c.4-1.2 1.2-2 2.6-2h8.8c1.4 0 2.2.8 2.6 2l2 6v5H3v-5Z"/><path d="M3 13h18M7 18v2m10-2v2M7 10h.01M17 10h.01"/>',
+    arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>', check: '<path d="m5 12 4 4L19 6"/>',
+    heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.7 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.7 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',
+    star: '<path d="m12 2 3.1 6.5L22 9.5l-5 4.8 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-4.8 6.9-1Z"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2H3ZM17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 5v2"/>',
+    fuel: '<path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16H4Zm0-8h11M7 7h5m3 3 3 3v5a2 2 0 0 0 4 0V9l-3-3"/>',
+    gearbox: '<circle cx="7" cy="6" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M7 8v8m10-8v8M7 12h10"/>',
+    spark: '<path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/>',
+    lock: '<rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    key: '<circle cx="8" cy="15" r="5"/><path d="m12 11 9-9m-3 3 3 3m-6 0 3 3"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', x: '<path d="M5 5 19 19M19 5 5 19"/>',
+    filter: '<path d="M4 7h16M7 12h10m-7 5h4"/>', arrowRight: '<path d="M5 12h14m-6-6 6 6-6 6"/>', left: '<path d="m15 18-6-6 6-6"/>',
+    circleCheck: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    chart: '<path d="M4 20V10m5 10V5m5 15v-8m5 8V3M2 21h20"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', logout: '<path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m4-4 4-4-4-4m4 4H9"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a2 2 0 0 0 .4 2.2l.1.1-2.6 2.6-.1-.1a2 2 0 0 0-2.2-.4L14 21h-4l-.9-1.6a2 2 0 0 0-2.2.4l-.1.1-2.6-2.6.1-.1A2 2 0 0 0 4.7 15L3 14v-4l1.7-1a2 2 0 0 0-.4-2.2l-.1-.1 2.6-2.6.1.1a2 2 0 0 0 2.2.4L10 3h4l1 1.6a2 2 0 0 0 2.2-.4l.1-.1 2.6 2.6-.1.1A2 2 0 0 0 19.4 9L21 10v4Z"/>',
+    edit: '<path d="M3 21h6l12-12-6-6L3 15v6Zm9-15 6 6"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    info: '<circle cx="12" cy="12" r="10"/><path d="M12 10v6m0-10h.01"/>', doc: '<path d="M6 2h9l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm9 0v6h5M8 13h8M8 17h8"/>',
+    timer: '<circle cx="12" cy="13" r="9"/><path d="M12 8v5l3 2M9 2h6"/>', mail: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>',
+    upload: '<path d="M12 16V3m-5 5 5-5 5 5M4 17v4h16v-4"/>',
+    truck: '<path d="M3 5h12v11H3zM15 9h4l3 3v4h-7M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>',
+    map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15m6-12v15"/>',
+    award: '<circle cx="12" cy="8" r="6"/><path d="m8 13-2 9 6-3 6 3-2-9"/>',
+    refresh: '<path d="M20 6v6h-6M4 18v-6h6M5 9a8 8 0 0 1 14-3l1 6M4 12l1 6a8 8 0 0 0 14-3"/>',
+    chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/>',
+    close: '<path d="M18 6 6 18M6 6l12 12"/>'
+};
+export function icon(name, size = 18, extra = '') { return `<svg class="i ${extra}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.info}</svg>`; }

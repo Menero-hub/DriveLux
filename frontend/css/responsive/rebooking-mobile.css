@@ -1,0 +1,10 @@
+@media(max-width:620px) {
+  .booking-card-actions {
+    grid-column: 1/-1;
+    justify-content: stretch;
+  }
+  .booking-card-actions .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

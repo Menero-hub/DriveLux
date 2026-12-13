@@ -1,0 +1,77 @@
+.why-section {
+  background: #fff;
+}
+.why-layout {
+  display: grid;
+  grid-template-columns: .82fr 1.18fr;
+  gap: 70px;
+  align-items: center;
+}
+.why-layout .intro {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--muted);
+  margin: 22px 0;
+}
+.why-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 15px;
+}
+.why-card {
+  padding: 30px 25px;
+  background: #f7f8f4;
+  border: 1px solid #eef1ea;
+  border-radius: 17px;
+}
+.why-card svg {
+  color: #b58b4e;
+  margin-bottom: 20px;
+}
+.why-card h3 {
+  font-size: 16px;
+  margin-bottom: 9px;
+}
+.why-card p {
+  color: #839089;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 23px;
+  counter-reset: steps;
+}
+.step-card {
+  position: relative;
+  padding: 23px;
+  background: white;
+  border: 1px solid #e7e9e5;
+  border-radius: 14px;
+}
+.step-num {
+  font-size: 39px;
+  font-family: Manrope,sans-serif;
+  font-weight: 800;
+  line-height: 1;
+  color: #e3ceaa;
+  margin-bottom: 15px;
+}
+.step-card h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.step-card p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.step-arrow {
+  position: absolute;
+  right: -17px;
+  top: 43%;
+  z-index: 2;
+  background: var(--cream);
+  padding: 4px;
+  color: #b7a17e;
+}

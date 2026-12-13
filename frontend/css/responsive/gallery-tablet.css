@@ -1,0 +1,14 @@
+@media(max-width:900px) {
+  .nav-actions>.nav-account {
+    display: inline-flex;
+  }
+  .nav-inner {
+    gap: 12px;
+  }
+  .detail-gallery {
+    height: 420px;
+  }
+  .gallery-count-2 {
+    height: 330px;
+  }
+}

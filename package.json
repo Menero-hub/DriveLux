@@ -1,0 +1,42 @@
+{
+  "name": "drivelux",
+  "version": "1.8.1",
+  "license": "MIT",
+  "type": "module",
+  "description": "Full-stack self-drive car rental marketplace built with a zero-dependency Node.js 22, SQLite, and Vanilla ES Modules architecture.",
+  "author": "Nguyễn Tiến Đạt <nguyentiendatdz198@gmail.com> (https://github.com/Menero-hub)",
+  "homepage": "https://menero-hub.github.io/DriveLux/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Menero-hub/DriveLux.git"
+  },
+  "keywords": [
+    "car-rental",
+    "marketplace",
+    "nodejs",
+    "sqlite",
+    "zero-dependency",
+    "vanilla-js",
+    "spa",
+    "wasm",
+    "vietqr",
+    "i18n"
+  ],
+  "scripts": {
+    "start": "node --env-file-if-exists=.env backend/server.mjs",
+    "dev": "node --env-file-if-exists=.env --watch backend/server.mjs",
+    "check": "node scripts/check.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "test": "node --test tests/backend/*.test.mjs",
+    "validate": "npm run check && npm test",
+    "test:auth-ui": "python tests/e2e/auth_test.py",
+    "test:e2e": "python tests/e2e/browser_test.py",
+    "test:hero": "python tests/e2e/hero_test.py",
+    "test:community": "python tests/e2e/community_test.py",
+    "test:i18n": "python tests/e2e/i18n_test.py",
+    "test:payments": "python tests/e2e/payments_test.py"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

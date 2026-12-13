@@ -1,0 +1,6 @@
+<div class="portal-card" style="max-width:750px"><h3>Tài khoản nhận chuyển khoản</h3><p class="muted small">Dùng cho đơn mới. Đơn đã chọn chuyển khoản giữ thông tin nhận tiền tại thời điểm chọn.</p>
+<form data-form="payment-settings"><div class="form-grid">
+<label class="field-group"><span class="label">Ngân hàng</span><input class="field" name="bankName" value="{{bankName}}" maxlength="100" required></label>
+<label class="field-group"><span class="label">Số tài khoản</span><input class="field" name="accountNumber" value="{{accountNumber}}" inputmode="numeric" pattern="[0-9]{6,24}" maxlength="24" required></label>
+<label class="field-group"><span class="label">Chủ tài khoản</span><input class="field" name="accountHolder" value="{{accountHolder}}" maxlength="100" required></label>
+</div><button type="submit" class="btn btn-dark">Lưu tài khoản ngân hàng</button></form></div>

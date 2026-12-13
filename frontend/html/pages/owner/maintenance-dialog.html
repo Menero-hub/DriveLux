@@ -1,0 +1,20 @@
+<div class="modal-head">
+<h2>Khóa lịch bảo dưỡng</h2>
+<p>Xe sẽ không nhận các đơn trùng thời gian bảo dưỡng.</p>
+</div>
+<form data-form="maintenance">
+<input type="hidden" name="id" value="{{id}}"/>
+<div class="field-group">
+<label class="label">Bắt đầu</label>
+<input name="startAt" type="datetime-local" class="field" value="{{defaultStartContent}}" required />
+</div>
+<div class="field-group">
+<label class="label">Kết thúc</label>
+<input name="endAt" type="datetime-local" class="field" value="{{defaultEndContent}}" required />
+</div>
+<div class="field-group">
+<label class="label">Lý do</label>
+<input name="reason" class="field" value="Bảo dưỡng định kỳ" required />
+</div>
+<button type="submit" class="btn btn-dark btn-full">Khóa lịch xe</button>
+</form>

@@ -1,0 +1,18 @@
+<article id="hero-slide-{{slideId}}" class="hero-slide hero-slide--{{theme}} {{activeClass}}" data-hero-slide role="group" aria-roledescription="bìa" aria-label="{{slideLabel}}" aria-hidden="{{ariaHidden}}" {{inert}}>
+  <div class="hero-slide-visual" aria-hidden="true">
+    <img class="hero-slide-photo" src="{{image}}" alt="{{imageAlt}}" width="{{imageWidth}}" height="{{imageHeight}}" decoding="async" fetchpriority="{{priority}}" />
+  </div>
+  <div class="hero-slide-shade" aria-hidden="true"></div>
+  <div class="container hero-content">
+    <div class="hero-copy">
+      <div class="eyebrow hero-enter hero-enter--1">{{eyebrow}}</div>
+      <{{headingTag}} class="hero-title hero-enter hero-enter--2"><span>{{title1}}</span><em>{{title2}}</em><span>{{title3}}</span></{{headingTag}}>
+      <p class="hero-description hero-enter hero-enter--3">{{description}}</p>
+      <div class="hero-ctas hero-enter hero-enter--4">{{primaryCta}}{{ownerCta}}</div>
+      <div class="hero-trust hero-enter hero-enter--5">
+        <span>{{shieldIcon}} Quy trình minh bạch</span>
+        <span>{{checkIcon}} Chọn xe dễ dàng</span>
+      </div>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,69 @@
+.booking-detail-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px;
+  border: 1px solid #e9ece7;
+  margin-bottom: 20px;
+}
+.booking-detail-hero .reference {
+  color: #8b968f;
+  font-size: 12px;
+}
+.booking-detail-hero h2 {
+  font-size: 26px;
+  margin: 5px 0;
+}
+.booking-detail-grid {
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 22px;
+}
+.timeline {
+  display: flex;
+  gap: 0;
+  padding: 20px 0;
+}
+.timeline-node {
+  flex: 1;
+  position: relative;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #a8b1a9;
+}
+.timeline-node:before {
+  content: "";
+  position: absolute;
+  left: calc(-50% + 15px);
+  right: calc(50% + 15px);
+  top: 9px;
+  height: 2px;
+  background: #dfe4de;
+}
+.timeline-node:first-child:before {
+  display: none;
+}
+.timeline-node .dot {
+  width: 20px;
+  height: 20px;
+  border: 5px solid #dfe5dd;
+  background: white;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  position: relative;
+  z-index: 2;
+}
+.timeline-node.done .dot {
+  background: #245d47;
+  border-color: #c6e1cc;
+}
+.timeline-node.done {
+  color: #28684c;
+}
+.timeline-node.done:before {
+  background: #28684c;
+}

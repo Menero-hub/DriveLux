@@ -1,0 +1,32 @@
+<div class="modal-head">
+<h2>Cập nhật giá và chính sách</h2>
+<p>{{escContent}} {{escContent2}} — giá mới chỉ áp dụng cho các đơn đặt tiếp theo.</p>
+</div>
+<form data-form="pricing">
+<input type="hidden" name="id" value="{{carId}}"/>
+<div class="form-grid">
+<div class="field-group">
+<label class="label">Giá ngày thường</label>
+<input name="priceDay" type="number" min="100000" class="field" value="{{carPriceDay}}" required/>
+</div>
+<div class="field-group">
+<label class="label">Giá cuối tuần</label>
+<input name="weekendPrice" type="number" class="field" value="{{carWeekendPrice}}" required/>
+</div>
+<div class="field-group">
+<label class="label">Tiền cọc</label>
+<input name="deposit" type="number" min="0" class="field" value="{{carDeposit}}" required/>
+</div>
+<div class="field-group">
+<label class="label">Km/ngày</label>
+<input name="kmLimit" type="number" min="50" class="field" value="{{carKmLimit}}" required/>
+</div>
+<div class="field-group">
+<label class="label">Phí giao xe</label>
+<input name="deliveryFee" type="number" min="0" class="field" value="{{carDeliveryFee}}" required/>
+</div>
+</div>
+<label class="checkbox-line">
+<input name="instantBook" type="checkbox" {{content09}}/> Cho phép đặt nhanh</label>
+<button class="btn btn-dark btn-full" type="submit">Lưu chính sách xe</button>
+</form>

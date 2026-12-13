@@ -1,0 +1,54 @@
+.modal-checkout { width: min(100%, 960px); padding: 32px; }
+.checkout-heading { margin-bottom: 26px; padding-right: 24px; }
+.checkout-heading h2 { font-size: 28px; margin: 10px 0 8px; letter-spacing: -.6px; }
+.checkout-heading > p { color: #74827b; font-size: 13px; }
+.checkout-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; }
+.checkout-options { min-width: 0; }
+.checkout-options fieldset { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+.checkout-options legend { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:800; margin-bottom:13px; }
+.checkout-step { display:inline-flex; width:25px; height:25px; align-items:center; justify-content:center; border-radius:50%; background:#f4ecdc; color:#98712f; font-size:12px; }
+.payment-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.payment-choice { display:flex; gap:10px; align-items:flex-start; border:1px solid #e1e5df; padding:15px 12px; border-radius:12px; cursor:pointer; transition:background .15s,border-color .15s; }
+.payment-choice:has(input:checked) { background:#fcf7ea; border-color:#c19952; box-shadow:0 0 0 1px #c19952; }
+.payment-choice:focus-within { outline:2px solid #a78040; outline-offset:3px; }
+.payment-choice input { margin-top:3px; accent-color:#a87d35; flex-shrink:0; }
+.payment-choice strong { display:block; font-size:13px; line-height:1.5; }
+.payment-choice small { display:block; font-size:11px; line-height:1.6; color:#7d887f; margin-top:5px; }
+.payment-instructions { background:#f5f7f3; padding:16px; border-radius:12px; }
+.payment-instructions > strong { display:flex; gap:8px; align-items:center; font-size:13px; }
+.payment-instructions > p { font-size:12px; line-height:1.7; margin:9px 0 0; }
+.payment-help { font-size:12px; line-height:1.7; color:#6f7e75; margin:14px 0; }
+.checkout-summary { border:1px solid #e8e6df; border-radius:16px; padding:20px; background:#faf9f5; align-self:start; min-width:0; }
+.checkout-summary h3 { margin:7px 0; font-size:19px; }
+.checkout-summary .price-line { font-size:12px; gap:10px; }
+.checkout-summary .price-total { font-size:16px; }
+.checkout-footer { display:flex; justify-content:flex-end; gap:12px; border-top:1px solid #e9ece6; padding-top:20px; margin-top:24px; }
+.currency-box { border-top:1px solid #e2e6df; padding-top:18px; margin-top:18px; }
+.currency-select { margin-top:8px; height:auto; padding:10px 12px; font-size:12px; width:100%; }
+.currency-total { display:flex; flex-direction:column; gap:6px; font-size:12px; margin-top:14px; }
+.currency-total strong { font-size:23px; color:#446152; overflow-wrap:anywhere; }
+.currency-deposit { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:10px; font-size:11px; color:#748176; }
+.currency-date, .currency-footnote, .currency-source { font-size:10px; line-height:1.7; }
+.currency-date { margin-top:12px; color:#7b877e; }
+.currency-footnote { color:#6e7b72; margin-top:10px; }
+.currency-source { display:inline-block; text-decoration:underline; color:#576c5f; }
+.currency-error { font-size:12px; line-height:1.7; color:#8c642a; margin:9px 0; }
+.bank-details { margin-top:13px; font-size:12px; }
+.bank-details > div { display:flex; justify-content:space-between; gap:18px; padding:7px 0; border-bottom:1px solid #e2e6df; }
+.bank-details dt { color:#728177; }
+.bank-details dd { text-align:right; font-weight:700; overflow-wrap:anywhere; max-width:65%; }
+.payment-panel-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.payment-balance { display:grid; grid-template-columns:1fr auto; gap:10px; margin:18px 0; padding:15px; background:#f6f7f3; border-radius:10px; font-size:13px; }
+.payment-panel-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+.booking-payment-note { font-size:11px; margin-top:8px; color:#7b6850; }
+@media(max-width:700px) {
+ .modal-checkout { padding:24px 18px; }
+ .checkout-grid { grid-template-columns:1fr; gap:15px; }
+ .checkout-heading h2 { font-size:23px; }
+ .checkout-summary { padding:17px; }
+ .checkout-footer { flex-direction:column-reverse; }
+ .checkout-footer .btn { width:100%; }
+ .payment-choice { padding:12px 9px; gap:7px; }
+ .payment-choice strong { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) { .payment-choice { transition:none; } }

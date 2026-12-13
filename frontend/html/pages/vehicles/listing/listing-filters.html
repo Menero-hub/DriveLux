@@ -1,0 +1,47 @@
+<aside class="filter-panel">
+<h3>{{iconFilter}} Bộ lọc tìm kiếm</h3>
+<form data-form="filters">
+<div class="filter-block">
+<label class="label">Từ khóa</label>
+<input name="q" class="field" placeholder="Ví dụ: Toyota, CX-5..." value="{{escContent}}" />
+</div>
+<div class="filter-block">
+<label class="label">Địa điểm</label>
+<select name="city" class="field">
+<option value="">Toàn quốc</option>{{content03}}</select>
+</div>
+<div class="filter-block">
+<label class="label" for="filter-airport">Giao xe sân bay</label>
+<select id="filter-airport" name="airport" class="field"><option value="">Tất cả điểm nhận</option>{{airportOptions}}</select>
+</div>
+<div class="filter-block">
+<label class="label">Loại xe</label>
+<select name="category" class="field">
+<option value="">Tất cả loại xe</option>{{content04}}</select>
+</div>
+<div class="filter-block">
+<label class="label">Số chỗ tối thiểu</label>
+<select name="seats" class="field">
+<option value="">Không giới hạn</option>{{content05}}</select>
+</div>
+<div class="filter-block">
+<label class="label">Hộp số</label>
+<select name="transmission" class="field">
+<option value="">Tất cả</option>
+<option {{content06}}>Tự động</option>
+<option {{content07}}>Số sàn</option>
+</select>
+</div>
+<div class="filter-block">
+<label class="label">Giá tối đa mỗi ngày</label>
+<select name="maxPrice" class="field">
+<option value="">Không giới hạn</option>{{content08}}</select>
+</div>
+<div class="filter-block">
+<label class="label">Ngày nhận xe</label>
+<input name="start" type="datetime-local" class="field" value="{{escContent9}}"/>
+<label class="label" style="margin-top:12px">Ngày trả xe</label>
+<input name="end" type="datetime-local" class="field" value="{{escContent10}}"/>
+</div>
+<button type="submit" class="btn btn-dark btn-full">{{iconSearch}} Áp dụng bộ lọc</button>{{linkContent}}</form>
+</aside>

@@ -1,0 +1,8 @@
+@media(min-width:1500px) {
+  .hero {
+    min-height: 680px;
+  }
+  .hero-content {
+    padding-top: 118px;
+  }
+}

@@ -1,0 +1,17 @@
+<section class="hero hero-carousel" data-hero-carousel data-hero-index="0" role="region" aria-roledescription="trình chiếu" aria-label="Cảm hứng cho hành trình">
+  <div class="hero-viewport" id="hero-viewport">{{slides}}</div>
+  <div class="hero-spotlight" aria-hidden="true"></div>
+  <div class="container hero-controls" role="group" aria-label="Điều khiển ảnh bìa">
+    <div class="hero-pagination" role="group" aria-label="Chọn ảnh bìa">{{pagination}}</div>
+    <div class="hero-controls-end">
+      <button class="hero-control hero-autoplay" type="button" data-hero-toggle aria-label="Tạm dừng chuyển bìa tự động" aria-pressed="false" title="Tạm dừng chuyển bìa tự động">
+        <svg data-hero-pause-icon width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        <svg data-hero-play-icon hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>
+      </button>
+
+    </div>
+  </div>
+      <button class="hero-control hero-control--previous" type="button" data-hero-prev aria-label="Bìa trước" aria-controls="hero-viewport">{{arrowIcon}}</button>
+      <button class="hero-control hero-control--next" type="button" data-hero-next aria-label="Bìa tiếp theo" aria-controls="hero-viewport">{{arrowIcon}}</button>
+  <div class="hero-live" data-hero-announcement role="status" aria-live="polite" aria-atomic="true"></div>
+</section>

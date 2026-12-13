@@ -1,0 +1,52 @@
+.airport-section { background:#f2f1ec; }
+.airport-layout { display:grid; grid-template-columns:235px minmax(0,1fr); gap:34px; align-items:center; }
+.airport-heading .eyebrow { font-size:9px; letter-spacing:.12em; }
+.airport-heading h2 { font-size:34px; line-height:1.2; letter-spacing:-.04em; margin:13px 0; }
+.airport-heading p { font-size:13px; line-height:1.8; color:#60716b; margin-bottom:17px; }
+.airport-scroll-actions { display:flex; gap:8px; margin-top:18px; }
+.airport-scroll-actions .btn { width:38px; height:38px; padding:0; border-radius:50%; }
+.airport-track { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:thin; padding:6px 1px 16px; }
+.airport-card { background:var(--dark); color:#fff; padding:23px; border-radius:19px; min-width:215px; flex:0 0 215px; scroll-snap-align:start; border:1px solid #2e3a35; transition:transform .2s,border-color .2s; }
+.airport-card:hover { transform:translateY(-4px); border-color:var(--gold); }
+.airport-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+.airport-mark { width:54px; height:54px; display:inline-flex; align-items:center; justify-content:center; background:#e6c7831a; border:1px solid #e6c78345; color:var(--gold-light); border-radius:50%; }
+.airport-code { font-size:23px; font-weight:800; letter-spacing:.09em; color:#f0e2c5; }
+.airport-card h3 { font-size:17px; line-height:1.4; font-weight:700; margin:0 0 9px; min-height:48px; }
+.airport-card p { font-size:11px; color:#afbeb4; }
+.airport-card-bottom { display:flex; justify-content:space-between; border-top:1px solid #ffffff21; padding-top:17px; margin-top:23px; font-size:12px; font-weight:700; }
+.airport-card small { display:block; font-size:10px; color:#b8c6bb; margin-top:11px; }
+.airport-page { background:var(--cream); }
+.airport-page-intro { padding-top:48px; padding-bottom:40px; text-align:center; }
+.airport-page-intro .airport-mark { display:flex; margin:0 auto 20px; background:#dfca9b38; color:#a47a38; }
+.airport-page-intro .eyebrow { justify-content:center; }
+.airport-page-intro h1 { font-size:clamp(35px,4vw,58px); line-height:1.17; letter-spacing:-.04em; margin:18px 0; }
+.airport-page-intro em { font-style:normal; color:#a98245; }
+.airport-page-intro>p { font-size:14px; color:#65716e; line-height:1.8; }
+.airport-date-search { display:flex; gap:16px; align-items:end; max-width:830px; margin:30px auto 0; background:#fff; border:1px solid var(--border); border-radius:17px; padding:23px; text-align:left; }
+.airport-date-search>div { flex:1; min-width:0; }
+.airport-date-search .btn { min-height:49px; }
+.airport-directory { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; }
+.airport-directory .airport-card { min-width:0; }
+.airport-guidance { display:grid; grid-template-columns:.9fr 1.1fr; gap:65px; padding:35px; background:#fff; border:1px solid var(--border); border-radius:20px; }
+.airport-guidance h2 { font-size:32px; letter-spacing:-.035em; line-height:1.25; }
+.airport-guidance p { font-size:13px; line-height:1.9; color:#65716e; margin-bottom:16px; }
+.airport-list-notice { margin-bottom:18px; }
+.airport-booking-fields { margin-top:19px; padding:17px; border:1px solid #e5d3ad; border-radius:12px; background:#fcfaf4; }
+.airport-booking-fields[hidden] { display:none; }
+.airport-booking-fields .field-group { margin-bottom:14px; }
+.airport-booking-fields p { line-height:1.8; margin:12px 0 0; }
+.airport-setting-row { padding:16px 0; border-bottom:1px solid var(--border); }
+.airport-setting-row .checkbox-line { margin-bottom:11px; }
+.airport-booking-summary { border:1px solid #e4cfaa; background:#fcf8ef; border-radius:15px; padding:24px; margin-bottom:20px; }
+.airport-booking-summary>strong { display:flex; align-items:center; gap:8px; }
+.airport-booking-summary p { font-size:13px; margin-top:12px; line-height:1.8; }
+@media(max-width:900px) { .airport-layout { grid-template-columns:200px minmax(0,1fr); gap:22px; } .airport-directory { grid-template-columns:repeat(2,minmax(0,1fr)); } .airport-guidance { gap:30px; padding:27px; } .airport-date-search { flex-wrap:wrap; } }
+@media(max-width:620px) {
+ .airport-layout { grid-template-columns:minmax(0,1fr); } .airport-heading h2 br,.airport-heading p br { display:none; } .airport-heading h2 { font-size:29px; } .airport-scroll-actions { display:none; }
+ .airport-heading p { margin-bottom:12px; } .airport-track { margin-right:-20px; padding-right:20px; } .airport-card { flex-basis:225px; }
+ .airport-page-intro { padding-top:35px; } .airport-date-search { display:grid; padding:18px; } .airport-guidance { grid-template-columns:1fr; gap:20px; padding:23px; }
+ .airport-guidance h2 { font-size:27px; } .airport-directory { gap:12px; } .airport-directory .airport-card { padding:17px; }
+ .airport-directory .airport-code { font-size:18px; } .airport-directory .airport-mark { width:38px; height:38px; } .airport-directory h3 { font-size:15px; }
+ .airport-directory .airport-card p,.airport-card small { line-height:1.7; } .airport-booking-summary { padding:19px; }
+}
+@media(prefers-reduced-motion:reduce) { .airport-card { transition:none; } .airport-card:hover { transform:none; } }

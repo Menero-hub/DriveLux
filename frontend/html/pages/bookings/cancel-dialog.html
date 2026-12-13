@@ -1,0 +1,26 @@
+<div class="modal-head">
+<h2>Hủy chuyến thuê</h2>
+<p>Vui lòng xem mức hoàn dự kiến trước khi xác nhận.</p>
+</div>
+<div class="portal-card" style="padding:17px">
+<div class="price-line">
+<span>Phần hoàn tiền thuê & phí</span>
+<strong>{{quotePercent}}%</strong>
+</div>
+<div class="divider">
+</div>
+<div class="price-line price-total">
+<span>Tổng hoàn dự kiến*</span>
+<strong>{{moneyContent}}</strong>
+</div>
+<p class="field-hint">* Khoản hoàn được ghi nhận và xử lý theo trạng thái giao dịch.</p>
+</div>
+<form data-form="cancel-booking">
+<input type="hidden" name="id" value="{{id}}"/>
+<div class="field-group">
+<label class="label">Lý do hủy *</label>
+<textarea name="reason" class="field" required placeholder="Cho biết lý do hủy chuyến...">
+</textarea>
+</div>
+<button type="submit" class="btn btn-danger btn-full">Xác nhận hủy chuyến</button>
+</form>

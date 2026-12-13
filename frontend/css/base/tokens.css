@@ -1,0 +1,18 @@
+:root {
+  --ink: #17201e;
+  --dark: #11191b;
+  --dark-2: #1b2628;
+  --gold: #c29b5b;
+  --gold-light: #e6c783;
+  --cream: #f8f7f3;
+  --white: #fff;
+  --muted: #7f8b89;
+  --border: #e7e9e5;
+  --green: #366c58;
+  --red: #bd564f;
+  --radius: 17px;
+  --shadow: 0 20px 60px rgba(23,32,30,.08);
+  font-family: 'DM Sans','Segoe UI',sans-serif;
+  color: var(--ink);
+  font-synthesis: none;
+}

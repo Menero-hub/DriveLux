@@ -1,0 +1,128 @@
+.car-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 24px;
+}
+.car-card {
+  border-radius: 17px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e5e9e5;
+  transition: transform .22s,box-shadow .22s;
+}
+.car-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 26px 60px rgba(30,40,40,.12);
+}
+.car-photo {
+  height: 220px;
+  position: relative;
+  background: #e5eae7;
+  overflow: hidden;
+}
+.car-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .55s;
+}
+.car-card:hover .car-photo img {
+  transform: scale(1.055);
+}
+.tag-float {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: #fff;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 6px 10px;
+  color: #54655a;
+}
+.favorite-btn {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #50615e;
+  box-shadow: 0 4px 16px #0001;
+}
+.favorite-btn.favorited {
+  color: #c85850;
+}
+.card-body {
+  padding: 20px 20px 19px;
+}
+.card-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #89948e;
+  margin-bottom: 6px;
+}
+.rating {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: #ab8449;
+  font-weight: 800;
+}
+.car-title {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.car-subtitle {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #8a958e;
+  font-size: 12px;
+}
+.car-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  font-size: 11px;
+  color: #65746d;
+  margin: 19px 0;
+}
+.car-specs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.card-bottom {
+  padding-top: 17px;
+  border-top: 1px solid #edf0ec;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.price {
+  font-family: Manrope,sans-serif;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+.price small {
+  font-family: 'DM Sans',sans-serif;
+  color: #87958e;
+  font-size: 11px;
+  font-weight: 500;
+}
+.card-bottom .btn {
+  padding: 10px 13px;
+  min-height: 37px;
+}

@@ -1,0 +1,17 @@
+<div class="modal-head">
+<h2>Giải quyết tranh chấp</h2>
+<p>Ghi nhận quyết định cuối cùng và khoản phụ thu được hai bên thống nhất.</p>
+</div>
+<form data-form="resolve-dispute">
+<input name="id" type="hidden" value="{{id}}"/>
+<div class="field-group">
+<label class="label">Phí đã chốt (VND)</label>
+<input class="field" name="chargeAmount" type="number" min="0" value="0" required />
+</div>
+<div class="field-group">
+<label class="label">Nội dung quyết định</label>
+<textarea class="field" name="reason" required placeholder="Mô tả lý do và kết quả đối chiếu bằng chứng...">
+</textarea>
+</div>
+<button type="submit" class="btn btn-dark btn-full">Lưu quyết định</button>
+</form>

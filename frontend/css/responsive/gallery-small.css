@@ -1,0 +1,17 @@
+@media(max-width:360px) {
+  .nav-account-name {
+    max-width: 64px;
+  }
+  .site-header .logo {
+    font-size: 18px;
+  }
+  .detail-gallery {
+    grid-template-rows: 200px 120px;
+  }
+  .gallery-count-2 {
+    grid-template-rows: 170px;
+  }
+  .gallery-count-1 {
+    grid-template-rows: 210px;
+  }
+}

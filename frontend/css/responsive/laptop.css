@@ -1,0 +1,40 @@
+@media(max-width:1190px) {
+  .nav-links {
+    gap: 18px;
+  }
+  .listing-main .car-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .hero h1 {
+    max-width: 590px;
+  }
+  .hero {
+    min-height: 590px;
+  }
+  .detail-columns {
+    gap: 25px;
+  }
+  .booking-search {
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 12px;
+  }
+  .search-item:nth-child(3) {
+    border-right: 0;
+  }
+  .search-item {
+    border-right: 1px solid #e5e9e6;
+  }
+  .search-submit {
+    margin: 0;
+    align-self: stretch;
+  }
+  .booking-search-wrap {
+    margin-top: -66px;
+  }
+  .portal {
+    grid-template-columns: 218px minmax(0,1fr);
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+}

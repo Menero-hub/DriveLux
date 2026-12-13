@@ -1,0 +1,20 @@
+export const legacyAssetPaths = {
+    "/assets/favicon.svg": "/picture/branding/favicon.svg",
+    "/assets/hero.webp": "/picture/branding/hero.webp",
+    "/assets/cars/car-6.svg": "/picture/placeholders/car-6.svg",
+    "/assets/cars/car-7.svg": "/picture/placeholders/car-7.svg",
+    "/assets/cars/car-1.svg": "/picture/placeholders/car-1.svg",
+    "/assets/cars/car-3.svg": "/picture/placeholders/car-3.svg",
+    "/assets/cars/car-5.svg": "/picture/placeholders/car-5.svg",
+    "/assets/cars/car-8.svg": "/picture/placeholders/car-8.svg",
+    "/assets/cars/car-4.svg": "/picture/placeholders/car-4.svg",
+    "/assets/cars/car-2.svg": "/picture/placeholders/car-2.svg",
+    "/assets/cars/photos/toyota-corolla-cross-three-quarter.webp": "/picture/cars/toyota-corolla-cross/three-quarter.webp",
+    "/assets/cars/photos/toyota-corolla-cross-front.webp": "/picture/cars/toyota-corolla-cross/front.webp",
+    "/assets/cars/photos/toyota-corolla-cross-side.webp": "/picture/cars/toyota-corolla-cross/side.webp",
+    "/assets/cars/photos/mazda-cx5-front.webp": "/picture/cars/mazda-cx5/front.webp",
+    "/assets/cars/photos/mazda-cx5-rear.webp": "/picture/cars/mazda-cx5/rear.webp",
+    "/assets/cars/photos/vinfast-vf8-three-quarter.webp": "/picture/cars/vinfast-vf8/three-quarter.webp",
+    "/assets/cars/photos/vinfast-vf8-front.webp": "/picture/cars/vinfast-vf8/front.webp",
+    "/assets/cars/photos/vinfast-vf8-rear.webp": "/picture/cars/vinfast-vf8/rear.webp"
+};

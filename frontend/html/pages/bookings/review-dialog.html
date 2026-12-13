@@ -1,0 +1,23 @@
+<div class="modal-head">
+<h2>Đánh giá hành trình</h2>
+<p>Chia sẻ trải nghiệm về chiếc xe đã thuê.</p>
+</div>
+<form data-form="review">
+<input type="hidden" name="id" value="{{id}}"/>
+<div class="field-group">
+<label class="label">Điểm đánh giá</label>
+<select name="rating" class="field">
+<option value="5">5 — Rất hài lòng</option>
+<option value="4">4 — Hài lòng</option>
+<option value="3">3 — Bình thường</option>
+<option value="2">2 — Chưa hài lòng</option>
+<option value="1">1 — Không hài lòng</option>
+</select>
+</div>
+<div class="field-group">
+<label class="label">Nhận xét</label>
+<textarea name="comment" class="field" placeholder="Chia sẻ trải nghiệm...">
+</textarea>
+</div>
+<button type="submit" class="btn btn-primary btn-full">Gửi đánh giá</button>
+</form>

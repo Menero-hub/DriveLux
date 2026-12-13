@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  car_id INTEGER NOT NULL REFERENCES cars(id) ON DELETE CASCADE,
+  PRIMARY KEY(user_id,car_id)
+);
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  booking_id INTEGER NOT NULL REFERENCES bookings(id),
+  author_id INTEGER NOT NULL REFERENCES users(id),
+  car_id INTEGER NOT NULL REFERENCES cars(id),
+  rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+  comment TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(booking_id,author_id)
+);

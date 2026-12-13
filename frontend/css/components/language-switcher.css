@@ -1,0 +1,47 @@
+.language-switcher { position:relative; flex-shrink:0; }
+.language-trigger { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:42px; padding:9px 10px; border:1px solid #45504e; border-radius:10px; background:#ffffff05; color:#f2f2ec; font:inherit; font-weight:750; font-size:12px; cursor:pointer; white-space:nowrap; transition:background .18s,border-color .18s; }
+.language-trigger:hover,.language-trigger[aria-expanded="true"] { border-color:#dfbb73; background:#e3c17d12; }
+.language-trigger[aria-expanded="true"]>svg { transform:rotate(180deg); }
+.language-flag { display:block; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px #ffffff25; flex-shrink:0; }
+.language-trigger:focus-visible,.language-option:focus-visible { outline:2px solid #dfbb73; outline-offset:3px; }
+.language-panel { position:absolute; right:0; top:calc(100% + 13px); z-index:90; width:280px; padding:16px 12px 12px; border:1px solid #46514a; border-radius:17px; background:#14201f; color:#f6f8f5; box-shadow:0 18px 55px #0006; max-height:min(490px,calc(100dvh - 165px)); overflow-y:auto; overscroll-behavior:contain; }
+.language-panel[hidden] { display:none; }
+.language-panel-heading { padding:0 10px 12px; border-bottom:1px solid #ffffff12; }
+.language-panel-heading strong { display:block; font-size:14px; line-height:1.5; }
+.language-panel-heading>span { display:block; font-size:11px; margin-top:4px; color:#a8b7b1; }
+.language-options { list-style:none; padding:7px 0; margin:0; display:grid; gap:3px; }
+.language-option { width:100%; min-height:51px; display:flex; align-items:center; gap:12px; border:1px solid transparent; border-radius:10px; padding:8px 10px; background:transparent; color:inherit; text-align:left; cursor:pointer; font:inherit; }
+.language-option:hover { background:#ffffff08; }
+.language-option.is-selected { background:#ddbd7815; border-color:#d0ad6145; }
+.language-option-label { flex:1; line-height:1.35; }
+.language-option-label strong { display:block; font-size:13px; font-weight:650; }
+.language-option-label small { display:block; font-size:10px; color:#a9b7b0; margin-top:3px; }
+.language-check { display:flex; color:#e7c57c; visibility:hidden; }
+.language-option.is-selected .language-check { visibility:visible; }
+.language-note { margin:0; padding:11px 8px 1px; border-top:1px solid #ffffff12; color:#afbab2; font-size:10px; line-height:1.6; }
+.language-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.site-header .nav-links { gap:clamp(12px,1.3vw,23px); font-size:12px; }
+.site-header .nav-links a { white-space:nowrap; }
+.site-header .nav-inner { gap:18px; }
+.site-header .nav-actions { margin-left:auto; flex-shrink:0; }
+html:not([lang="vi"]) .hero-carousel .hero-title { font-size:clamp(40px,5vw,72px); line-height:1.13; letter-spacing:-.045em; }
+html:lang(zh) .hero-carousel .hero-title,html:lang(ja) .hero-carousel .hero-title,html:lang(ko) .hero-carousel .hero-title { letter-spacing:0; line-height:1.25; }
+html:not([lang="vi"]) .hero-title-line { overflow-wrap:anywhere; }
+html:not([lang="vi"]) .btn { white-space:normal; }
+@media(max-width:1330px) {
+ .site-header .nav-links { display:none; }
+ .site-header .mobile-menu { display:flex; }
+}
+@media(max-width:620px) {
+ .site-header .nav-inner { gap:8px; }
+ .site-header .nav-actions { gap:7px; }
+ .site-header .logo { font-size:19px; gap:5px; }
+ .site-header .nav-account { padding:5px; border-color:transparent; }
+ .site-header .nav-account-name { display:none; }
+ .language-trigger { min-height:40px; padding:8px; gap:5px; font-size:11px; }
+ .language-trigger .language-flag { width:21px; height:14px; }
+ .language-panel { position:fixed; top:126px; right:14px; width:min(280px,calc(100vw - 28px)); max-height:calc(100dvh - 145px); }
+ html:not([lang="vi"]) .hero-carousel .hero-title { font-size:clamp(33px,8.8vw,46px); }
+ html:not([lang="vi"]) .hero-copy { max-width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .language-trigger { transition:none; } }

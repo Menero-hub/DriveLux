@@ -1,0 +1,73 @@
+@media(max-width:900px) {
+  .nav-links,.nav-actions>.btn,.nav-actions>.nav-account {
+    display: none;
+  }
+  .mobile-menu {
+    display: flex;
+  }
+  .nav-actions {
+    margin-left: auto;
+  }
+  .hero {
+    min-height: 570px;
+  }
+  .hero-bg {
+    background-position: 62% center;
+  }
+  .hero::after {
+    background: linear-gradient(90deg,#101719 0%,#101719ed 27%,#10171960 100%),linear-gradient(0deg,#10171988,transparent 40%);
+  }
+  .hero-content {
+    padding-top: 80px;
+  }
+  .hero h1 {
+    max-width: 600px;
+  }
+  .category-list {
+    grid-template-columns: repeat(3,1fr);
+  }
+  .why-layout {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+  .steps {
+    grid-template-columns: repeat(2,1fr);
+  }
+  .step-arrow {
+    display: none;
+  }
+  .owner-promo {
+    grid-template-columns: 1fr;
+  }
+  .promo-art {
+    height: 210px;
+  }
+  .owner-promo-content {
+    padding: 45px;
+  }
+  .footer-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+  .listing-layout {
+    grid-template-columns: 1fr;
+  }
+  .filter-panel {
+    position: static;
+  }
+  .detail-columns {
+    grid-template-columns: 1fr;
+  }
+  .booking-box {
+    position: static;
+    max-width: 600px;
+  }
+  .portal-sidebar {
+    display: none;
+  }
+  .portal {
+    display: block;
+  }
+  .booking-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

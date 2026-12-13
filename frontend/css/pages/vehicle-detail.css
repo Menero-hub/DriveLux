@@ -1,0 +1,145 @@
+.detail-wrap {
+  padding-top: 25px;
+  padding-bottom: 110px;
+}
+.backline {
+  font-size: 12px;
+  margin-bottom: 22px;
+  display: flex;
+  gap: 7px;
+  color: #8a958e;
+  align-items: center;
+}
+.backline a:hover {
+  color: var(--gold);
+}
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 360px;
+  gap: 48px;
+  align-items: start;
+}
+.detail-title-row {
+  display: flex;
+  gap: 16px;
+  align-items: start;
+  justify-content: space-between;
+}
+.detail-title-row h1 {
+  font-size: 36px;
+  margin-top: 7px;
+}
+.detail-loc {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  color: #85928a;
+}
+.info-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 26px;
+  margin-top: 22px;
+}
+.info-card h3 {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+.info-card p {
+  line-height: 1.85;
+  color: #78867e;
+}
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px;
+}
+.spec-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  text-align: center;
+  background: #f8f8f5;
+  padding: 18px 10px;
+  border-radius: 10px;
+  color: #455b51;
+  font-size: 12px;
+  font-weight: 700;
+}
+.spec-item svg {
+  color: #ad8b59;
+}
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 11px;
+}
+.feature-list span {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #5c6c64;
+  font-size: 13px;
+}
+.feature-list svg {
+  color: #398369;
+}
+.booking-box {
+  position: sticky;
+  top: 20px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 25px;
+  box-shadow: 0 18px 60px #1b2b2712;
+}
+.booking-box .price {
+  font-size: 29px;
+}
+.booking-box .form-grid {
+  gap: 10px;
+}
+.booking-box .field {
+  font-size: 12px;
+  padding: 10px;
+  min-height: 42px;
+}
+.price-lines {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.price-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #60726a;
+  font-size: 12px;
+}
+.price-line strong {
+  color: #27372f;
+}
+.price-total {
+  font-size: 16px;
+  font-weight: 800;
+  padding-top: 16px;
+  border-top: 1px dashed #d7ded7;
+}
+.availability-note {
+  background: #f2f6ef;
+  color: #4c785c;
+  font-size: 11px;
+  padding: 11px;
+  border-radius: 9px;
+  margin-top: 14px;
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+.availability-note.bad {
+  background: #fff0ef;
+  color: #aa4e47;
+}

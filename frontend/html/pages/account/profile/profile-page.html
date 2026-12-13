@@ -1,0 +1,36 @@
+<div class="portal-card profile-card">
+<div class="profile-summary">
+<span class="avatar profile-avatar">{{escContent}}</span>
+<div>
+<h2 translate="no">{{escContent2}}</h2>
+<p class="muted small" translate="no">{{escContent3}}</p>
+<div class="profile-badges">{{badgeContent}}{{content05}}</div>
+</div>
+</div>
+<div class="divider">
+</div>
+<h3>Thông tin cá nhân</h3>
+<form data-form="profile">
+<div class="field-group">
+<label class="label" for="profile-name">Họ và tên</label>
+<input id="profile-name" name="fullName" class="field" required minlength="2" maxlength="100" autocomplete="name" value="{{escContent6}}" />
+</div>
+<div class="field-group">
+<label class="label" for="profile-email">Email</label>
+<input id="profile-email" class="field" type="email" readonly value="{{escContent7}}" />
+</div>
+<div class="field-group">
+<label class="label" for="profile-phone">Số điện thoại</label>
+<input id="profile-phone" name="phone" class="field" type="tel" maxlength="20" autocomplete="tel" value="{{escContent8}}" />
+</div>
+<button type="submit" class="btn btn-dark">Lưu thay đổi</button>
+</form>
+<div class="divider">
+</div>
+<div class="profile-security">
+<div>
+<h3>Bảo mật tài khoản</h3>
+<p class="muted small">Cập nhật mật khẩu để bảo vệ tài khoản.</p>
+</div>
+<button class="btn btn-outline" data-action="password">{{iconLock}} Đổi mật khẩu</button>
+</div>{{notice}}</div>

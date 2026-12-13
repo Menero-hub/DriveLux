@@ -1,0 +1,11 @@
+<form data-form="owner-enrollment" class="owner-enrollment-form">
+  <span class="eyebrow">ĐỒNG HÀNH CÙNG DRIVELUX</span>
+  <h2>Đăng ký trở thành chủ xe</h2>
+  <p>Thêm vai trò chủ xe trên tài khoản hiện tại, không cần tạo tài khoản mới.</p>
+  <div class="field-group"><label class="label" for="owner-full-name">Họ và tên</label><input class="field" id="owner-full-name" name="fullName" required minlength="2" maxlength="100" value="{{fullName}}" autocomplete="name"></div>
+  <div class="field-group"><label class="label" for="owner-phone">Số điện thoại liên hệ</label><input class="field" id="owner-phone" name="phone" required type="tel" value="{{phone}}" placeholder="09xxxxxxxx" autocomplete="tel"></div>
+  <div class="field-group"><label class="label" for="owner-city">Khu vực cho thuê</label><select class="field" id="owner-city" name="city" required><option value="">Chọn khu vực</option>{{cities}}</select></div>
+  <label class="checkbox-line"><input type="checkbox" name="acceptTerms" required><span>Tôi đồng ý <a href="#owner-conditions">điều kiện dành cho chủ xe</a> và cam kết cung cấp thông tin chính xác.</span></label>
+  <button type="submit" class="btn btn-primary btn-full">Đăng ký chủ xe {{arrow}}</button>
+  <p class="small muted">Hồ sơ và xe vẫn cần được xác minh, phê duyệt trước khi nhận đặt xe.</p>
+</form>

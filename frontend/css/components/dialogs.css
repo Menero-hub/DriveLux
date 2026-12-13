@@ -1,0 +1,62 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(9,17,17,.67);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  animation: fadeIn .2s;
+}
+.modal {
+  width: min(100%,505px);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 35px 100px rgba(0,0,0,.3);
+  position: relative;
+  padding: 34px;
+}
+.modal-wide {
+  width: min(100%,720px);
+}
+.modal-close {
+  border: 0;
+  background: #f5f6f3;
+  color: #64746b;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.modal-head h2 {
+  font-size: 25px;
+  margin: 12px 0 8px;
+}
+.modal-head p {
+  color: #829089;
+  font-size: 13px;
+}
+.modal .switch-auth {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: #819088;
+}
+.modal .switch-auth button {
+  color: #9e793f;
+  background: none;
+  border: 0;
+  font-weight: 800;
+}

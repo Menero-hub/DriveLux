@@ -1,0 +1,27 @@
+<div class="modal-head">
+<span class="preview-badge">{{iconDoc}} BIÊN BẢN ĐIỆN TỬ</span>
+<h2>{{content02}}</h2>
+<p>Hai bên phải xác nhận biên bản để cập nhật trạng thái chuyến.</p>
+</div>
+<form data-form="inspection">
+<input type="hidden" name="id" value="{{id}}" />
+<input type="hidden" name="type" value="{{type}}" />
+<div class="form-grid">
+<div class="field-group">
+<label class="label">Số km trên đồng hồ</label>
+<input name="mileage" type="number" min="0" class="field" required placeholder="Ví dụ: 12500" />
+</div>
+<div class="field-group">
+<label class="label">Mức nhiên liệu / pin (%)</label>
+<input name="fuel" type="number" min="0" max="100" value="100" class="field" required />
+</div>
+</div>
+<div class="field-group">
+<label class="label">Ghi chú hiện trạng</label>
+<textarea name="notes" class="field" placeholder="Trầy xước, phụ kiện, tình trạng xe...">
+</textarea>
+</div>
+ {{content05}}
+
+ <button type="submit" class="btn btn-dark btn-full">{{iconCheck}} Ký xác nhận biên bản</button>
+</form>
