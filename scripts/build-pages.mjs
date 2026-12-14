@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = resolve(root, '_site');
-const rawBase = (process.env.PAGES_BASE_PATH ?? '/DriveLux').trim();
-const configuredBase = rawBase === '/' ? '' : ('/' + rawBase.replace(/^\/+|\/+$/g, ''));
+const rawBase = (process.env.PAGES_BASE_PATH ?? '/').trim();
+const configuredBase = (rawBase === '/' || rawBase === '') ? '' : ('/' + rawBase.replace(/^\/+|\/+$/g, ''));
+const customDomain = (process.env.PAGES_CUSTOM_DOMAIN ?? 'drivelux.ap.vn').trim();
 
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
@@ -16,6 +17,7 @@ for (const folder of ['css', 'html', 'js', 'picture']) {
     cpSync(join(root, 'frontend', folder), join(outDir, folder), { recursive: true });
 }
 writeFileSync(join(outDir, '.nojekyll'), '');
+if (customDomain) writeFileSync(join(outDir, 'CNAME'), customDomain + '\n', 'utf8');
 
 // 2. Download sql.js WebAssembly runtime into _site/vendor (self-contained, zero external CDN needed at runtime)
 const vendorDir = join(outDir, 'vendor');

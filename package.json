@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Full-stack self-drive car rental marketplace built with a zero-dependency Node.js 22, SQLite, and Vanilla ES Modules architecture.",
   "author": "Nguyễn Tiến Đạt <nguyentiendatdz198@gmail.com> (https://github.com/Menero-hub)",
-  "homepage": "https://menero-hub.github.io/DriveLux/",
+  "homepage": "https://drivelux.ap.vn/",
   "repository": {
     "type": "git",
     "url": "https://github.com/Menero-hub/DriveLux.git"

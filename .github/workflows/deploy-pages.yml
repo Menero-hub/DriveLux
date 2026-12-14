@@ -32,7 +32,8 @@ jobs:
 
       - name: Build static + SQLite WebAssembly bundle
         env:
-          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+          PAGES_BASE_PATH: /
+          PAGES_CUSTOM_DOMAIN: drivelux.ap.vn
         run: npm run build:pages
 
       - name: Upload Pages artifact

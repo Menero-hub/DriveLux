@@ -5,7 +5,7 @@
 **Nền tảng Thương mại Điện tử Thuê xe Tự lái Full-Stack**  
 *Kiến trúc Zero-Dependency với Node.js 22 (`node:http`, `node:sqlite`), Vanilla ES Modules & SQLite WebAssembly*
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0ea5e9?style=for-the-badge&logo=github)](https://menero-hub.github.io/DriveLux/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-drivelux.ap.vn-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://drivelux.ap.vn/)
 [![CI](https://img.shields.io/github/actions/workflow/status/Menero-hub/DriveLux/ci.yml?branch=main&style=for-the-badge&logo=githubactions&label=CI%20Tests)](https://github.com/Menero-hub/DriveLux/actions/workflows/ci.yml)
 [![Deploy](https://img.shields.io/github/actions/workflow/status/Menero-hub/DriveLux/deploy-pages.yml?branch=main&style=for-the-badge&logo=cloudflarepages&label=GitHub%20Pages)](https://github.com/Menero-hub/DriveLux/actions/workflows/deploy-pages.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.13-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
@@ -28,7 +28,7 @@ Thay vì phụ thuộc vào các framework nặng nề, toàn bộ hệ thống 
 
 ### Trải nghiệm Trực tuyến (Live Interactive Demo)
 
-- **URL chính thức:** [**https://menero-hub.github.io/DriveLux/**](https://menero-hub.github.io/DriveLux/)
+- **URL chính thức:** [**https://drivelux.ap.vn/**](https://drivelux.ap.vn/) *(Mirror GitHub Pages: [menero-hub.github.io/DriveLux](https://menero-hub.github.io/DriveLux/))*
 - Bản Live Demo trên GitHub Pages vận hành **trực tiếp toàn bộ tầng REST API và cơ sở dữ liệu SQLite thật ngay trên trình duyệt thông qua WebAssembly (`sql.js`) + IndexedDB** — tải trang tức thì (`0ms cold start`), đầy đủ dữ liệu 8 mẫu xe, cho phép đăng ký tài khoản mới, đặt xe, thanh toán VietQR, chat hỗ trợ và duyệt đơn quản trị.
 
 | Vai trò thử nghiệm | Tài khoản đăng nhập | Mật khẩu | Quyền hạn |
@@ -212,7 +212,7 @@ npm run build:pages
 **Nguyễn Tiến Đạt** (`@Menero-hub`)
 - **GitHub:** [https://github.com/Menero-hub](https://github.com/Menero-hub)
 - **Email:** [nguyentiendatdz198@gmail.com](mailto:nguyentiendatdz198@gmail.com)
-- **Live Demo:** [https://menero-hub.github.io/DriveLux/](https://menero-hub.github.io/DriveLux/)
+- **Live Demo:** [https://drivelux.ap.vn/](https://drivelux.ap.vn/)
 
 ---
 
