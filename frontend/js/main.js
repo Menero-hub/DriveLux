@@ -9,6 +9,7 @@ import { esc } from './shared/format.js';
 import { loadTemplates } from './core/templates.js';
 import { bindEvents } from './events/index.js';
 import { mountSupportChat } from './components/support-chat.js';
+import { bindPasswordEyes } from './components/password-eye.js';
 export async function init() {
     try {
         const [a, b] = await Promise.all([
@@ -28,6 +29,7 @@ try {
     bindCurrency();
     await loadTemplates();
     bindEvents();
+    bindPasswordEyes();
     await init();
     mountSupportChat();
 }

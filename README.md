@@ -50,6 +50,7 @@ Thay vì phụ thuộc vào các framework nặng nề, toàn bộ hệ thống 
   - Phiên đăng nhập lưu dưới dạng băm `SHA-256` trong bảng `sessions`, cấp cookie `HttpOnly; SameSite=Lax`.
   - Kiểm tra chéo header `Origin` / `Host` chống CSRF cho mọi truy vấn thay đổi dữ liệu, cùng chính sách `Content-Security-Policy` (CSP), `X-Frame-Options: DENY` và `X-Content-Type-Options: nosniff`.
   - Phân quyền RBAC chặt chẽ ở phía máy chủ; hỗ trợ chuyển đổi linh hoạt hai chế độ `RENTER` ↔ `OWNER` trên từng phiên đăng nhập mà không làm lộ quyền.
+  - **Xác minh đăng ký bằng mã OTP 6 số qua Gmail thật:** Tài khoản chỉ được khởi tạo sau khi người dùng xác nhận đúng mã OTP 6 chữ số gửi trực tiếp tới hộp thư Gmail/email (giới hạn thời hạn 10 phút, chống spam gửi lại 60 giây, hủy phiên chờ sau 5 lần nhập sai), kết hợp nút giữ-để-xem mật khẩu an toàn trên mọi biểu mẫu xác thực.
 - **Nghiệp vụ Đặt xe & Thanh toán Thực tế:**
   - **Snapshot giá bất biến:** Phí thuê ngày, phí dịch vụ, bảo hiểm, tiền cọc và phí giao xe sân bay theo từng nhà ga (Nội Bài, Tân Sơn Nhất, Đà Nẵng) được chụp cố định vào đơn thuê tại thời điểm đặt, không bị sai lệch khi chủ xe đổi biểu phí sau đó.
   - **Ma trận thanh toán 4 lựa chọn:** Kết hợp *Trước khi nhận xe / Khi nhận xe* × *Tiền mặt / Chuyển khoản VietQR*, kèm đối soát số tiền chính xác từ Chủ xe/Admin và quy đổi tham khảo sang **10 ngoại tệ** theo tỷ giá thực (`ExchangeRate-API` có bộ nhớ đệm & kiểm soát dữ liệu cũ).
@@ -157,7 +158,7 @@ DriveLux/
 | Phân hệ | Endpoint tiêu biểu | Mô tả chức năng |
 | :--- | :--- | :--- |
 | **System** | `GET /api/health`, `GET /api/meta` | Kiểm tra trạng thái dịch vụ, danh mục thành phố, phân khúc xe & cấu hình |
-| **Auth & Account** | `POST /api/auth/register`, `/login`, `/switch-role`, `/api/me/profile` | Đăng ký, đăng nhập phiên cookie `HttpOnly`, đổi chế độ `RENTER` ↔ `OWNER`, quản lý hồ sơ |
+| **Auth & Account** | `POST /api/auth/register`, `/register/verify`, `/login`, `/switch-role` | Đăng ký kèm xác minh OTP 6 số qua Gmail thật, phiên cookie `HttpOnly`, đổi chế độ `RENTER` ↔ `OWNER` |
 | **Vehicles** | `GET /api/cars`, `GET /api/cars/:id`, `POST /api/cars/:id/quote` | Lọc xe đa tiêu chí, xem thư viện ảnh & tính báo giá chi tiết theo thời gian/điểm giao |
 | **Airports** | `GET /api/airports`, `POST /api/owner/cars/:id/airports` | Tra cứu xe giao tại sân bay theo nhà ga & cấu hình biểu phí dành cho chủ xe |
 | **Bookings** | `GET /api/me/bookings`, `POST /api/bookings`, `/:id/owner-decision`, `/:id/inspection` | Đặt xe, chủ xe duyệt đơn, ký biên bản giao/nhận xe 2 chiều, đặt lại chuyến & đánh giá |

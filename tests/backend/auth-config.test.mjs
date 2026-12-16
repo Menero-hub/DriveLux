@@ -217,7 +217,7 @@ test('Disabling local admin signup blocks crafted API requests without altering 
 });
 test('Production always disables demo login and public administrator signup even when flags are true', async () => {
     await withServer({
-        NODE_ENV: 'production', ADMIN_EMAIL: 'secure-admin@example.test', ADMIN_PASSWORD: 'ProductionTest@2026'
+        NODE_ENV: 'production', REGISTER_VERIFICATION: 'off', ADMIN_EMAIL: 'secure-admin@example.test', ADMIN_PASSWORD: 'ProductionTest@2026'
     }, async (request, database) => {
         const meta = (await request('/api/meta')).body;
         assert.equal(meta.demoLogin, false);

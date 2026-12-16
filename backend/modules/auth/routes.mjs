@@ -5,6 +5,7 @@ import { safeText } from '../../shared/validation.mjs';
 import { one, run, transaction } from '../../database/connection.mjs';
 import { hashPassword, verifyPassword } from '../../security/password.mjs';
 import { createHash } from 'node:crypto';
+import { completeRegistration, resendCodes, startRegistration, verificationEnabled } from '../verification/service.mjs';
 export async function handleAuthRoutes(req, res, url) {
     const pathname = url.pathname, method = req.method;
     if (method === 'GET' && pathname === '/api/auth/me')
@@ -24,6 +25,9 @@ export async function handleAuthRoutes(req, res, url) {
             fail(403, 'Không thể đăng ký tài khoản quản trị viên');
         if (data.accountType !== undefined && data.accountType !== 'RENTER')
             fail(400, 'Đăng ký chủ xe tại mục Dành cho chủ xe');
+        // Step 1 of 2: send codes to the email and phone; the account is created in /register/verify.
+        if (verificationEnabled())
+            return send(res, 202, await startRegistration({ fullName, email, phone, passwordHash: hashPassword(password) }));
         const u = transaction(() => {
             const id = run('INSERT INTO users(full_name,email,phone,password_hash,role,is_owner) VALUES(?,?,?,?,?,?)', fullName, email, phone, hashPassword(password), 'USER', 0).lastInsertRowid;
             const user = one('SELECT * FROM users WHERE id=?', id);
@@ -34,6 +38,13 @@ export async function handleAuthRoutes(req, res, url) {
             user: publicUser(u)
         });
     }
+    if (method === 'POST' && pathname === '/api/auth/register/verify') {
+        const u = await completeRegistration(await body(req));
+        setSession(res, u);
+        return send(res, 201, { user: publicUser(u) });
+    }
+    if (method === 'POST' && pathname === '/api/auth/register/resend')
+        return send(res, 202, await resendCodes((await body(req)).verificationId));
     if (method === 'POST' && pathname === '/api/auth/login') {
         const data = await body(req), email = safeText(data.email, 200).toLowerCase();
         const u = one('SELECT * FROM users WHERE email=?', email);

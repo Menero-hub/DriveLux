@@ -7,6 +7,7 @@ import { adminActions } from './admin.js';
 import { bookingsActions } from './bookings.js';
 import { shareActions } from '../../pages/share/index.js';
 import { supportActions } from '../../components/support-chat.js';
+import { verifyActions } from '../../pages/auth/verify.js';
 export const actionHandlers = {
-    ...authActions, ...galleryActions, ...navigationActions, ...vehiclesActions, ...ownerActions, ...adminActions, ...bookingsActions, ...shareActions, ...supportActions
+    ...authActions, ...galleryActions, ...navigationActions, ...vehiclesActions, ...ownerActions, ...adminActions, ...bookingsActions, ...shareActions, ...supportActions, ...verifyActions
 };

@@ -1,5 +1,6 @@
 import { seedStarterCatalog } from './seeds/catalog.mjs';
 import { migrateCheckout } from './migrations/06-checkout.mjs';
+import { migrateVerification } from './migrations/07-verification.mjs';
 import { migrateOwnerAirports } from './migrations/05-owner-airports.mjs';
 import { migrateRebooking } from './migrations/01-rebooking.mjs';
 import { seedDatabase } from './seeds/index.mjs';
@@ -10,7 +11,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 const schemaFiles = [
-    "01-accounts.sql", "02-vehicles.sql", "03-bookings.sql", "04-payments.sql", "05-handover.sql", "06-favorites-reviews.sql", "07-audit.sql", "08-availability-triggers.sql", "09-support.sql"
+    "01-accounts.sql", "02-vehicles.sql", "03-bookings.sql", "04-payments.sql", "05-handover.sql", "06-favorites-reviews.sql", "07-audit.sql", "08-availability-triggers.sql", "09-support.sql", "10-registration.sql"
 ];
 export function createDatabase(file = process.env.DB_PATH || './data/drivelux.sqlite', { initialize } = {}) {
     const destination = file === ':memory:' ? file : resolve(file);
@@ -32,6 +33,7 @@ export function createDatabase(file = process.env.DB_PATH || './data/drivelux.sq
     migrateAdditionalGalleries(db);
     migrateOwnerAirports(db);
     migrateCheckout(db);
+    migrateVerification(db);
     seedStarterCatalog(db);
     return db;
 }

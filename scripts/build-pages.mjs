@@ -8,6 +8,7 @@ const outDir = resolve(root, '_site');
 const rawBase = (process.env.PAGES_BASE_PATH ?? '/').trim();
 const configuredBase = (rawBase === '/' || rawBase === '') ? '' : ('/' + rawBase.replace(/^\/+|\/+$/g, ''));
 const customDomain = (process.env.PAGES_CUSTOM_DOMAIN ?? 'drivelux.ap.vn').trim();
+const gmailVerifierUrl = (process.env.GMAIL_VERIFIER_URL ?? '').trim();
 
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
@@ -169,6 +170,14 @@ export function randomBytes(size) {
   return attachBufHelpers(bytes);
 }
 
+export function randomInt(min, max) {
+  const range = max - min;
+  if (range <= 0) return min;
+  const arr = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(arr);
+  return min + (arr[0] % range);
+}
+
 export function scryptSync(password, salt, keylen = 64) {
   let state = enc.encode(String(salt) + ':' + String(password));
   for (let i = 0; i < 1024; i++) {
@@ -211,8 +220,15 @@ for (const sample of ['', 'abc', 'drivelux-session-token-check-1234567890'.repea
     if (actual !== expected) throw new Error(`SHA-256 self-test failed for "${sample}": ${actual} !== ${expected}`);
 }
 
-// 5. Write browser-compatible paths.js, response.js, and SQLite-WASM database/index.js
+// 5. Write browser-compatible paths.js, response.js, verification/smtp.js stub, and SQLite-WASM database/index.js
 writeFileSync(join(backendOut, 'config', 'paths.js'), `export const databasePath = ':memory:';\n`, 'utf8');
+if (existsSync(join(backendOut, 'modules', 'verification'))) {
+    writeFileSync(
+        join(backendOut, 'modules', 'verification', 'smtp.js'),
+        `export const emailConfigured = () => false;\nexport async function sendEmail() { throw new Error('Browser runtime uses GMAIL_VERIFIER_URL'); }\n`,
+        'utf8'
+    );
+}
 
 writeFileSync(join(backendOut, 'http', 'response.js'), `
 export class HttpError extends Error {
@@ -240,13 +256,14 @@ export async function body(req) {
 const schemaFiles = [
     '01-accounts.sql', '02-vehicles.sql', '03-bookings.sql', '04-payments.sql',
     '05-handover.sql', '06-favorites-reviews.sql', '07-audit.sql',
-    '08-availability-triggers.sql', '09-support.sql'
+    '08-availability-triggers.sql', '09-support.sql', '10-registration.sql'
 ];
 const schemas = schemaFiles.map(name => readFileSync(join(backendSrc, 'database', 'schema', name), 'utf8'));
 
 const wasmDbImports = [
     ['{ seedStarterCatalog }', './seeds/catalog.js'],
     ['{ migrateCheckout }', './migrations/06-checkout.js'],
+    ['{ migrateVerification }', './migrations/07-verification.js'],
     ['{ migrateOwnerAirports }', './migrations/05-owner-airports.js'],
     ['{ migrateRebooking }', './migrations/01-rebooking.js'],
     ['{ seedDatabase }', './seeds/index.js'],
@@ -352,6 +369,7 @@ export function createDatabase(_file, { initialize } = {}) {
     migrateAdditionalGalleries(db);
     migrateOwnerAirports(db);
     migrateCheckout(db);
+    migrateVerification(db);
     seedStarterCatalog(db);
     ctx.persist(sqlDb);
     return db;
@@ -450,7 +468,8 @@ globalThis.process = {
     ENABLE_DEMO_PAYMENTS: 'false',
     PAYMENT_BANK_NAME: 'MBBank',
     PAYMENT_BANK_ACCOUNT: '0710002190806',
-    PAYMENT_BANK_HOLDER: 'NGUYEN TIEN DAT'
+    PAYMENT_BANK_HOLDER: 'NGUYEN TIEN DAT',
+    GMAIL_VERIFIER_URL: ${JSON.stringify(gmailVerifierUrl)}
   }
 };
 globalThis.Buffer = {
@@ -631,7 +650,7 @@ window.fetch = async function patchedFetch(input, init = {}) {
   return nativeFetch(input, init);
 };
 
-await import(BASE_PATH + '/js/main.js?v=1.8.1');
+await import(BASE_PATH + '/js/main.js?v=1.8.2');
 `;
 writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 
@@ -639,8 +658,8 @@ writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 const rawHtml = readFileSync(join(root, 'frontend', 'html', 'index.html'), 'utf8');
 const buildEntryHtml = () => rawHtml
     .replace('href="/picture/branding/favicon.svg"', `href="${configuredBase}/picture/branding/favicon.svg"`)
-    .replace('href="/css/main.css?v=1.8.1"', `href="${configuredBase}/css/main.css?v=1.8.1"`)
-    .replace('<script type="module" src="/js/main.js?v=1.8.1"></script>', `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.1"></script>`);
+    .replace(/href="\/css\/main\.css\?v=[^"]+"/, `href="${configuredBase}/css/main.css?v=1.8.2"`)
+    .replace(/<script type="module" src="\/js\/main\.js\?v=[^"]+"><\/script>/, `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.2"></script>`);
 
 const finalHtml = buildEntryHtml();
 writeFileSync(join(outDir, 'index.html'), finalHtml, 'utf8');

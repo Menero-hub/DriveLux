@@ -19,7 +19,9 @@ const server = http.createServer(async (req, res) => {
             catch {
                 fail(403, 'Nguồn yêu cầu không hợp lệ');
             }
-            if (parsed.host.toLowerCase() !== (req.headers.host || '').toLowerCase())
+            // Behind a tunnel or reverse proxy (Cloudflare Tunnel, ngrok, Caddy) the public name may arrive in X-Forwarded-Host.
+            const hosts = [req.headers.host, ...String(req.headers['x-forwarded-host'] || '').split(',')].map(value => String(value || '').trim().toLowerCase()).filter(Boolean);
+            if (!hosts.includes(parsed.host.toLowerCase()))
                 fail(403, 'Nguồn yêu cầu không hợp lệ');
         }
         const url = new URL(req.url, 'http://localhost');

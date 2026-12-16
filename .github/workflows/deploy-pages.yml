@@ -34,6 +34,7 @@ jobs:
         env:
           PAGES_BASE_PATH: /
           PAGES_CUSTOM_DOMAIN: drivelux.ap.vn
+          GMAIL_VERIFIER_URL: ${{ vars.GMAIL_VERIFIER_URL }}
         run: npm run build:pages
 
       - name: Upload Pages artifact
