@@ -47,7 +47,6 @@ function copyBackendDir(srcDir, dstDir) {
         if (extname(entry.name) !== '.mjs') continue;
         const dstName = entry.name.replace(/\.mjs$/, '.js');
         let code = readFileSync(srcPath, 'utf8');
-        // Rewrite relative .mjs imports to .js
         code = code.replace(/(from\s+['"])(\.[^'"]+?)\.mjs(['"])/g, '$1$2.js$3');
         code = code.replace(/(import\s*\(\s*['"])(\.[^'"]+?)\.mjs(['"]\s*\))/g, '$1$2.js$3');
         writeFileSync(join(dstDir, dstName), code, 'utf8');
@@ -72,7 +71,7 @@ function rewriteCryptoImports(dir, depth = 0) {
 }
 rewriteCryptoImports(backendOut, 0);
 
-// 4. Write synchronous browser crypto shim (FIPS 180-4 SHA-256 + randomBytes + scryptSync + timingSafeEqual)
+// 4. Write synchronous browser crypto shim (FIPS 180-4 SHA-256 + randomBytes + randomInt + scryptSync + timingSafeEqual)
 const vendorCryptoCode = `
 const K = new Uint32Array([
   0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -81,9 +80,10 @@ const K = new Uint32Array([
   0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
   0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
   0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
-  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,05b9cca4f,0x682e6ff3,
   0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
 ]);
+`.replace('05b9cca4f', '0x5b9cca4f') + `
 const rotr = (x, n) => (x >>> n) | (x << (32 - n));
 const enc = new TextEncoder();
 
@@ -284,25 +284,50 @@ function mapSqlError(err) {
 }
 
 class WasmDatabaseSync {
-    constructor(sqlDb, onPersist) {
+    constructor(sqlDb) {
         this._db = sqlDb;
         this._txDepth = 0;
-        this._onPersist = onPersist;
+        this._dirty = false;
+        this._opLog = null;
     }
-    _persistIfIdle() {
-        if (this._txDepth === 0 && this._onPersist) this._onPersist(this._db);
+    replaceSqlDb(newSqlDb) {
+        const prev = this._db;
+        this._db = newSqlDb;
+        this._txDepth = 0;
+        this._dirty = false;
+        this._db.run('PRAGMA foreign_keys = ON;');
+        try { prev?.close(); } catch {}
+    }
+    exportBytes() {
+        const bytes = this._db.export();
+        // sql.js export() re-opens the underlying sqlite3 handle, resetting connection pragmas
+        this._db.run('PRAGMA foreign_keys = ON;');
+        this._dirty = false;
+        return bytes;
+    }
+    replayOps(ops) {
+        for (const op of ops) {
+            if (op.type === 'exec') this.exec(op.sql);
+            else if (op.type === 'run') this.prepare(op.query).run(...op.args);
+        }
     }
     exec(sql) {
         const trimmed = sql.trim().toUpperCase();
         const isBegin = /^BEGIN\\b/.test(trimmed);
         const isCommit = /^(COMMIT|END)\\b/.test(trimmed);
         const isRollback = /^ROLLBACK\\b/.test(trimmed);
+        const isPragma = /^PRAGMA\\b/.test(trimmed);
         try {
             this._db.run(sql);
             if (isBegin) this._txDepth++;
-            else if (isCommit) { this._txDepth = Math.max(0, this._txDepth - 1); this._persistIfIdle(); }
-            else if (isRollback) { this._txDepth = 0; }
-            else { this._persistIfIdle(); }
+            else if (isCommit) this._txDepth = Math.max(0, this._txDepth - 1);
+            else if (isRollback) this._txDepth = 0;
+            else if (!isPragma) {
+                if (this._opLog) this._opLog.push({ type: 'exec', sql });
+                if (this._db.getRowsModified() > 0 || /^(CREATE|ALTER|DROP|INSERT)\\b/.test(trimmed)) {
+                    this._dirty = true;
+                }
+            }
         } catch (err) {
             if (isRollback) this._txDepth = 0;
             throw mapSqlError(err);
@@ -340,11 +365,15 @@ class WasmDatabaseSync {
             },
             run(...args) {
                 try {
-                    self._db.run(query, norm(args));
+                    const bound = norm(args);
+                    self._db.run(query, bound);
                     const changes = self._db.getRowsModified();
                     const res = self._db.exec('SELECT last_insert_rowid()');
                     const lastInsertRowid = Number(res?.[0]?.values?.[0]?.[0] ?? 0);
-                    self._persistIfIdle();
+                    if (changes > 0) {
+                        self._dirty = true;
+                        if (self._opLog) self._opLog.push({ type: 'run', query, args: bound });
+                    }
                     return { changes, lastInsertRowid };
                 } catch (err) {
                     throw mapSqlError(err);
@@ -354,11 +383,7 @@ class WasmDatabaseSync {
     }
 }
 
-export function createDatabase(_file, { initialize } = {}) {
-    const ctx = globalThis.__DRIVELUX_WASM_CTX__;
-    if (!ctx) throw new Error('SQLite WASM runtime not initialized');
-    const sqlDb = ctx.savedBytes ? new ctx.SQL.Database(ctx.savedBytes) : new ctx.SQL.Database();
-    const db = new WasmDatabaseSync(sqlDb, ctx.persist);
+export function upgradeAndSeedDatabase(db, { initialize } = {}) {
     db.exec('PRAGMA foreign_keys = ON;');
     for (const ddl of SCHEMAS) db.exec(ddl);
     migrateRebooking(db);
@@ -371,12 +396,22 @@ export function createDatabase(_file, { initialize } = {}) {
     migrateCheckout(db);
     migrateVerification(db);
     seedStarterCatalog(db);
-    ctx.persist(sqlDb);
+    db._dirty = false;
+    return db;
+}
+
+export function createDatabase(_file, { initialize } = {}) {
+    const ctx = globalThis.__DRIVELUX_WASM_CTX__;
+    if (!ctx) throw new Error('SQLite WASM runtime not initialized');
+    const sqlDb = ctx.savedBytes ? new ctx.SQL.Database(ctx.savedBytes) : new ctx.SQL.Database();
+    const db = new WasmDatabaseSync(sqlDb);
+    upgradeAndSeedDatabase(db, { initialize });
+    globalThis.__DRIVELUX_WASM_DB__ = db;
     return db;
 }
 `.trimStart(), 'utf8');
 
-// 6. Adapt subpath routing in _site/js and CSS background URL when hosted under a project subpath (e.g. /DriveLux)
+// 6. Adapt subpath routing in _site/js and CSS background URL when hosted under a project subpath
 function patchFrontendForBasePath() {
     const navFile = join(outDir, 'js', 'core', 'navigation.js');
     const navOriginal = readFileSync(navFile, 'utf8');
@@ -438,12 +473,13 @@ function patchFrontendForBasePath() {
 }
 patchFrontendForBasePath();
 
-// 7. Write pages-boot.js (initializes SQLite WASM + IndexedDB persistence + fetch/DOM subpath bridge, then boots main.js)
+// 7. Write pages-boot.js (Centralized Cloud SQLite Sync + Multi-Tab Sync + IndexedDB cache + SQLite WASM)
 const bootCode = `
 const CONFIGURED_BASE = ${JSON.stringify(configuredBase)};
 const BASE_PATH = (CONFIGURED_BASE && (location.pathname === CONFIGURED_BASE || location.pathname.startsWith(CONFIGURED_BASE + '/')))
   ? CONFIGURED_BASE
   : '';
+const CLOUD_SYNC_URL = ${JSON.stringify(gmailVerifierUrl)};
 
 globalThis.__BASE_PATH__ = BASE_PATH;
 globalThis.__stripBase = function stripBase(p) {
@@ -461,7 +497,6 @@ globalThis.__withBase = function withBase(p) {
   return clean === '/' ? BASE_PATH + '/' : BASE_PATH + clean;
 };
 
-// Node globals shim for browser backend runtime
 globalThis.process = {
   env: {
     NODE_ENV: 'development',
@@ -469,7 +504,7 @@ globalThis.process = {
     PAYMENT_BANK_NAME: 'MBBank',
     PAYMENT_BANK_ACCOUNT: '0710002190806',
     PAYMENT_BANK_HOLDER: 'NGUYEN TIEN DAT',
-    GMAIL_VERIFIER_URL: ${JSON.stringify(gmailVerifierUrl)}
+    GMAIL_VERIFIER_URL: CLOUD_SYNC_URL
   }
 };
 globalThis.Buffer = {
@@ -484,7 +519,6 @@ globalThis.Buffer = {
   }
 };
 
-// Rewrite root-relative asset & SPA anchor attributes in DOM when served under a subpath (e.g. /DriveLux)
 function rewriteNodeAssets(rootNode) {
   if (!BASE_PATH || !rootNode || !rootNode.querySelectorAll) return;
   for (const el of rootNode.querySelectorAll('img[src^="/picture/"], a[href^="/picture/"], a[data-link][href^="/"]')) {
@@ -510,48 +544,96 @@ if (BASE_PATH) {
   obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] });
 }
 
-// IndexedDB persistence for SQLite WASM database
-const IDB_NAME = 'drivelux_wasm_db_v1';
+const nativeFetch = window.fetch.bind(window);
+
+// Gzip + Base64 compression helpers for fast (~10 KB) Cloud SQLite snapshots
+async function compressToBase64(u8) {
+  const stream = new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'));
+  const gz = new Uint8Array(await new Response(stream).arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < gz.length; i += 4096) {
+    bin += String.fromCharCode(...gz.subarray(i, i + 4096));
+  }
+  return btoa(bin);
+}
+
+async function decompressFromBase64(b64) {
+  const bin = atob(b64);
+  const gz = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) gz[i] = bin.charCodeAt(i);
+  const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// Local IndexedDB cache (stores { version, bytes } + reads legacy v1 DB if migrating)
+const IDB_V2 = 'drivelux_wasm_db_v2';
+const IDB_V1_LEGACY = 'drivelux_wasm_db_v1';
 const IDB_STORE = 'snapshots';
 const IDB_KEY = 'primary';
 
-function openIdb() {
+function openIdb(name) {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
+    const req = indexedDB.open(name, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+    };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }
 
-async function loadSavedSnapshot() {
+async function loadLocalCache() {
   try {
-    const idb = await openIdb();
-    return await new Promise(resolve => {
+    const idb = await openIdb(IDB_V2);
+    const v2 = await new Promise(resolve => {
       const tx = idb.transaction(IDB_STORE, 'readonly');
-      const getReq = tx.objectStore(IDB_STORE).get(IDB_KEY);
-      getReq.onsuccess = () => resolve(getReq.result ? new Uint8Array(getReq.result) : null);
-      getReq.onerror = () => resolve(null);
+      const r = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      r.onsuccess = () => resolve(r.result || null);
+      r.onerror = () => resolve(null);
     });
+    if (v2 && v2.bytes) return { version: Number(v2.version || 0), bytes: new Uint8Array(v2.bytes) };
+  } catch {}
+  try {
+    const legacy = await openIdb(IDB_V1_LEGACY);
+    const raw = await new Promise(resolve => {
+      const tx = legacy.transaction(IDB_STORE, 'readonly');
+      const r = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      r.onsuccess = () => resolve(r.result || null);
+      r.onerror = () => resolve(null);
+    });
+    if (raw) return { version: 0, bytes: new Uint8Array(raw) };
+  } catch {}
+  return { version: 0, bytes: null };
+}
+
+async function saveLocalCache(version, bytes) {
+  try {
+    const idb = await openIdb(IDB_V2);
+    await new Promise(resolve => {
+      const tx = idb.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put({ version, bytes }, IDB_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch {}
+}
+
+async function callCloudDb(payload) {
+  if (!CLOUD_SYNC_URL) return null;
+  try {
+    const res = await nativeFetch(CLOUD_SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) return null;
+    return await res.json();
   } catch {
     return null;
   }
 }
 
-let saveTimer = null;
-function scheduleSaveSnapshot(sqlDb) {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
-    try {
-      const bytes = sqlDb.export();
-      const idb = await openIdb();
-      const tx = idb.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put(bytes, IDB_KEY);
-    } catch {}
-  }, 120);
-}
-
-// Dynamically load sql-wasm.js
+// Load sql-wasm.js
 await new Promise((resolve, reject) => {
   const s = document.createElement('script');
   s.src = BASE_PATH + '/vendor/sql-wasm.js';
@@ -563,19 +645,146 @@ await new Promise((resolve, reject) => {
 const SQL = await globalThis.initSqlJs({
   locateFile: file => BASE_PATH + '/vendor/' + file
 });
-const savedBytes = await loadSavedSnapshot();
+
+// Initial database load: pull centralized Cloud DB first so all browsers/devices share the exact same users & bookings
+let cloudVersion = 0;
+let lastPullAt = 0;
+let tabNeedsPull = false;
+let initialBytes = null;
+let shouldSeedCloud = false;
+
+const localCached = await loadLocalCache();
+const bootPull = await callCloudDb({ action: 'db_pull', sinceVersion: localCached.version > 0 ? localCached.version : -1 });
+
+if (bootPull && bootPull.ok) {
+  lastPullAt = Date.now();
+  if (bootPull.empty) {
+    initialBytes = localCached.bytes;
+    cloudVersion = 0;
+    shouldSeedCloud = true;
+  } else if (bootPull.unchanged && localCached.bytes) {
+    initialBytes = localCached.bytes;
+    cloudVersion = Number(bootPull.version || localCached.version);
+  } else if (bootPull.data) {
+    initialBytes = await decompressFromBase64(bootPull.data);
+    cloudVersion = Number(bootPull.version || 0);
+    await saveLocalCache(cloudVersion, initialBytes);
+  }
+} else if (localCached.bytes) {
+  initialBytes = localCached.bytes;
+  cloudVersion = localCached.version;
+}
+
 globalThis.__DRIVELUX_WASM_CTX__ = {
   SQL,
-  savedBytes,
-  persist: scheduleSaveSnapshot
+  savedBytes: initialBytes
 };
 
 const { api: handleApi } = await import(BASE_PATH + '/backend-runtime/http/router.js');
+const { upgradeAndSeedDatabase } = await import(BASE_PATH + '/backend-runtime/database/index.js');
 const { cleanupExpired } = await import(BASE_PATH + '/backend-runtime/jobs/expire-reservations.js');
-setInterval(() => { try { cleanupExpired(); } catch {} }, 60000);
+const wasmDb = globalThis.__DRIVELUX_WASM_DB__;
+
+const syncChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('drivelux_db_sync_v2') : null;
+if (syncChannel) {
+  syncChannel.onmessage = event => {
+    if (Number(event.data?.version || 0) > cloudVersion) tabNeedsPull = true;
+  };
+}
+window.addEventListener('focus', () => { tabNeedsPull = true; });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') tabNeedsPull = true;
+});
+
+async function applyRemoteSnapshot(newVersion, b64Data) {
+  const bytes = await decompressFromBase64(b64Data);
+  wasmDb.replaceSqlDb(new SQL.Database(bytes));
+  upgradeAndSeedDatabase(wasmDb);
+  cloudVersion = Number(newVersion || 0);
+  lastPullAt = Date.now();
+  tabNeedsPull = false;
+  await saveLocalCache(cloudVersion, bytes);
+}
+
+async function ensureLatestDb({ force = false, minAgeMs = 2500 } = {}) {
+  // Check same-browser multi-tab IndexedDB first if another tab broadcast an update
+  if (tabNeedsPull || force) {
+    const cached = await loadLocalCache();
+    if (cached.bytes && cached.version > cloudVersion) {
+      wasmDb.replaceSqlDb(new SQL.Database(cached.bytes));
+      upgradeAndSeedDatabase(wasmDb);
+      cloudVersion = cached.version;
+    }
+  }
+  if (!CLOUD_SYNC_URL) {
+    tabNeedsPull = false;
+    return;
+  }
+  if (!force && !tabNeedsPull && (Date.now() - lastPullAt < minAgeMs)) return;
+
+  const res = await callCloudDb({ action: 'db_pull', sinceVersion: cloudVersion > 0 ? cloudVersion : -1 });
+  if (!res || !res.ok) return;
+  lastPullAt = Date.now();
+  tabNeedsPull = false;
+  if (!res.empty && !res.unchanged && res.data && Number(res.version || 0) !== cloudVersion) {
+    await applyRemoteSnapshot(res.version, res.data);
+  }
+}
+
+async function pushCommittedDb() {
+  const bytes = wasmDb.exportBytes();
+  if (!CLOUD_SYNC_URL) {
+    const nextVer = cloudVersion + 1;
+    cloudVersion = nextVer;
+    await saveLocalCache(cloudVersion, bytes);
+    syncChannel?.postMessage({ version: cloudVersion });
+    return { conflict: false };
+  }
+
+  const b64 = await compressToBase64(bytes);
+  const res = await callCloudDb({ action: 'db_push', baseVersion: cloudVersion, data: b64 });
+  if (res && res.ok) {
+    cloudVersion = Number(res.version || (cloudVersion + 1));
+    lastPullAt = Date.now();
+    tabNeedsPull = false;
+    await saveLocalCache(cloudVersion, bytes);
+    syncChannel?.postMessage({ version: cloudVersion });
+    return { conflict: false };
+  }
+  if (res && res.conflict && res.data) {
+    await applyRemoteSnapshot(res.version, res.data);
+    return { conflict: true };
+  }
+  // Network hiccup fallback: still persist locally so current browser never loses data
+  await saveLocalCache(cloudVersion, bytes);
+  return { conflict: false };
+}
+
+if (shouldSeedCloud && CLOUD_SYNC_URL) {
+  await pushCommittedDb();
+}
+
+// Serialize all in-tab /api/* executions so concurrent Promise.all requests never collide during DB hot-swap
+let apiQueue = Promise.resolve();
+function runSerialized(task) {
+  const next = apiQueue.then(task, task);
+  apiQueue = next.catch(() => {});
+  return next;
+}
+
+setInterval(() => {
+  runSerialized(async () => {
+    try {
+      await ensureLatestDb({ force: false, minAgeMs: 15000 });
+      wasmDb._dirty = false;
+      wasmDb._opLog = null;
+      cleanupExpired();
+      if (wasmDb._dirty) await pushCommittedDb();
+    } catch {}
+  });
+}, 60000);
 
 const SID_STORAGE_KEY = 'drivelux_session_sid';
-const nativeFetch = window.fetch.bind(window);
 
 window.fetch = async function patchedFetch(input, init = {}) {
   const rawUrl = typeof input === 'string' ? input : input.url;
@@ -585,61 +794,101 @@ window.fetch = async function patchedFetch(input, init = {}) {
     const appPath = globalThis.__stripBase(parsed.pathname);
 
     if (appPath.startsWith('/api/')) {
-      const method = (init.method || (typeof input === 'object' && input.method) || 'GET').toUpperCase();
-      let sid = '';
-      try { sid = localStorage.getItem(SID_STORAGE_KEY) || ''; } catch {}
-      const req = {
-        method,
-        url: appPath + parsed.search,
-        headers: {
-          host: location.host,
-          origin: location.origin,
-          cookie: sid ? ('sid=' + sid) : ''
-        },
-        _bodyText: typeof init.body === 'string' ? init.body : ''
-      };
+      return runSerialized(async () => {
+        const method = (init.method || (typeof input === 'object' && input.method) || 'GET').toUpperCase();
+        const isMutation = method !== 'GET' && method !== 'HEAD';
+        const isFreshRead = appPath.startsWith('/api/admin/') || appPath.startsWith('/api/auth/') || appPath.startsWith('/api/me/') || appPath.startsWith('/api/owner/') || appPath.startsWith('/api/bookings');
 
-      let status = 200;
-      const respHeaders = new Headers({ 'Content-Type': 'application/json; charset=utf-8' });
-      let respBody = '{}';
-
-      const res = {
-        setHeader(k, v) {
-          if (k.toLowerCase() === 'set-cookie') {
-            const m = String(v).match(/sid=([0-9a-f]*)/i);
-            try {
-              if (m && m[1] && !/Max-Age=0/i.test(String(v))) localStorage.setItem(SID_STORAGE_KEY, m[1]);
-              else localStorage.removeItem(SID_STORAGE_KEY);
-            } catch {}
-            return;
-          }
-          respHeaders.set(k, v);
-        },
-        writeHead(code, hdrs = {}) {
-          status = code;
-          for (const [k, v] of Object.entries(hdrs)) this.setHeader(k, v);
-        },
-        end(payload = '') {
-          respBody = String(payload);
-        }
-      };
-
-      try {
-        await handleApi(req, res, new URL(appPath + parsed.search, 'http://localhost'));
-        if (appPath === '/api/meta' && status === 200) {
-          const metaObj = JSON.parse(respBody);
-          metaObj.publicUrl = location.origin + BASE_PATH;
-          respBody = JSON.stringify(metaObj);
-        }
-      } catch (e) {
-        status = e.status || ((e.code === 'SQLITE_CONSTRAINT_UNIQUE' || e.code === 'SQLITE_CONSTRAINT_TRIGGER') ? 409 : 500);
-        if (status >= 500) console.error('In-browser API error:', e);
-        respBody = JSON.stringify({
-          error: status === 500 ? 'Lỗi hệ thống, vui lòng thử lại' : e.message
+        await ensureLatestDb({
+          force: isMutation,
+          minAgeMs: isFreshRead ? 600 : 3500
         });
-      }
 
-      return new Response(respBody, { status, headers: respHeaders });
+        const executeOnce = async () => {
+          let sid = '';
+          try { sid = localStorage.getItem(SID_STORAGE_KEY) || ''; } catch {}
+          const req = {
+            method,
+            url: appPath + parsed.search,
+            headers: {
+              host: location.host,
+              origin: location.origin,
+              cookie: sid ? ('sid=' + sid) : ''
+            },
+            _bodyText: typeof init.body === 'string' ? init.body : ''
+          };
+
+          let status = 200;
+          const respHeaders = new Headers({ 'Content-Type': 'application/json; charset=utf-8' });
+          let respBody = '{}';
+          let pendingSidOp = null;
+
+          const res = {
+            setHeader(k, v) {
+              if (k.toLowerCase() === 'set-cookie') {
+                const m = String(v).match(/sid=([0-9a-f]*)/i);
+                if (m && m[1] && !/Max-Age=0/i.test(String(v))) pendingSidOp = { type: 'set', val: m[1] };
+                else pendingSidOp = { type: 'remove' };
+                return;
+              }
+              respHeaders.set(k, v);
+            },
+            writeHead(code, hdrs = {}) {
+              status = code;
+              for (const [k, v] of Object.entries(hdrs)) this.setHeader(k, v);
+            },
+            end(payload = '') {
+              respBody = String(payload);
+            }
+          };
+
+          wasmDb._dirty = false;
+          wasmDb._opLog = isMutation ? [] : null;
+          try {
+            await handleApi(req, res, new URL(appPath + parsed.search, 'http://localhost'));
+            if (appPath === '/api/meta' && status === 200) {
+              const metaObj = JSON.parse(respBody);
+              metaObj.publicUrl = location.origin + BASE_PATH;
+              respBody = JSON.stringify(metaObj);
+            }
+          } catch (e) {
+            status = e.status || ((e.code === 'SQLITE_CONSTRAINT_UNIQUE' || e.code === 'SQLITE_CONSTRAINT_TRIGGER') ? 409 : 500);
+            if (status >= 500) console.error('In-browser API error:', e);
+            respBody = JSON.stringify({
+              error: status === 500 ? 'Lỗi hệ thống, vui lòng thử lại' : e.message
+            });
+          }
+          const capturedOps = wasmDb._opLog || [];
+          wasmDb._opLog = null;
+          return { status, respHeaders, respBody, pendingSidOp, capturedOps };
+        };
+
+        let attempt = await executeOnce();
+
+        if (wasmDb._dirty) {
+          const syncRes = await pushCommittedDb();
+          if (syncRes.conflict) {
+            // Another client wrote simultaneously; replay onto the newly pulled cloud snapshot without resending emails
+            if (appPath === '/api/auth/register' || appPath === '/api/auth/register/resend') {
+              wasmDb._dirty = false;
+              wasmDb.replayOps(attempt.capturedOps);
+              if (wasmDb._dirty) await pushCommittedDb();
+            } else {
+              attempt = await executeOnce();
+              if (wasmDb._dirty) await pushCommittedDb();
+            }
+          }
+        }
+
+        if (attempt.pendingSidOp) {
+          try {
+            if (attempt.pendingSidOp.type === 'set') localStorage.setItem(SID_STORAGE_KEY, attempt.pendingSidOp.val);
+            else localStorage.removeItem(SID_STORAGE_KEY);
+          } catch {}
+        }
+
+        return new Response(attempt.respBody, { status: attempt.status, headers: attempt.respHeaders });
+      });
     }
 
     if (BASE_PATH && /^\\/(html|css|js|picture)\\//.test(parsed.pathname)) {
@@ -650,7 +899,7 @@ window.fetch = async function patchedFetch(input, init = {}) {
   return nativeFetch(input, init);
 };
 
-await import(BASE_PATH + '/js/main.js?v=1.8.2');
+await import(BASE_PATH + '/js/main.js?v=1.8.3');
 `;
 writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 
@@ -658,8 +907,8 @@ writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 const rawHtml = readFileSync(join(root, 'frontend', 'html', 'index.html'), 'utf8');
 const buildEntryHtml = () => rawHtml
     .replace('href="/picture/branding/favicon.svg"', `href="${configuredBase}/picture/branding/favicon.svg"`)
-    .replace(/href="\/css\/main\.css\?v=[^"]+"/, `href="${configuredBase}/css/main.css?v=1.8.2"`)
-    .replace(/<script type="module" src="\/js\/main\.js\?v=[^"]+"><\/script>/, `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.2"></script>`);
+    .replace(/href="\/css\/main\.css\?v=[^"]+"/, `href="${configuredBase}/css/main.css?v=1.8.3"`)
+    .replace(/<script type="module" src="\/js\/main\.js\?v=[^"]+"><\/script>/, `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.3"></script>`);
 
 const finalHtml = buildEntryHtml();
 writeFileSync(join(outDir, 'index.html'), finalHtml, 'utf8');

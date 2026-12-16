@@ -1,18 +1,16 @@
 /**
- * DriveLux — Free Real Gmail OTP Verification Service (Google Apps Script Web App)
+ * DriveLux — Free Real Gmail OTP + Centralized Cloud SQLite Sync Service (Google Apps Script)
  *
- * Cách triển khai miễn phí 100% trên tài khoản Gmail:
- * 1. Truy cập https://script.google.com -> bấm "Dự án mới" (New project).
- * 2. Xóa đoạn mã mặc định, dán toàn bộ tệp này vào Code.gs rồi bấm Lưu (Ctrl+S).
- * 3. Bấm "Triển khai" (Deploy) -> "Tùy chọn triển khai mới" (New deployment):
- *    - Chọn loại (Select type): "Ứng dụng web" (Web app)
- *    - Thực thi dưới dạng (Execute as): "Tôi" (Me)
- *    - Ai có quyền truy cập (Who has access): "Bất kỳ ai" (Anyone)
- * 4. Bấm "Triển khai" (Deploy) -> Cấp quyền Gmail (Authorize access) -> Sao chép URL Web App (https://script.google.com/macros/s/.../exec).
+ * Chức năng:
+ * 1. Gửi & đối soát mã OTP 6 số thật qua Gmail (MailApp + CacheService).
+ * 2. Lưu trữ & đồng bộ tập trung cơ sở dữ liệu SQLite (nén Gzip + Base64) cho https://drivelux.ap.vn
+ *    bằng PropertiesService + LockService (khóa mutex chống ghi đè dữ liệu giữa nhiều trình duyệt/thiết bị/tab).
  */
-const CODE_TTL_SECONDS = 600;     // 10 phút
-const COOLDOWN_SECONDS = 55;      // Chống spam gửi liên tiếp
-const MAX_VERIFY_ATTEMPTS = 5;    // Tối đa 5 lần nhập sai
+const CODE_TTL_SECONDS = 600;
+const COOLDOWN_SECONDS = 55;
+const MAX_VERIFY_ATTEMPTS = 5;
+const DB_CHUNK_SIZE = 8000;
+const DB_MAX_CHARS = 440000;
 
 function jsonResponse(payload) {
   return ContentService
@@ -34,10 +32,84 @@ function generateSixDigitCode() {
   return str;
 }
 
+function readCloudDb(allProps) {
+  if (!allProps || !allProps.db_meta) return { version: 0, chunks: 0, data: '' };
+  var meta = JSON.parse(allProps.db_meta);
+  var parts = [];
+  for (var i = 0; i < meta.chunks; i++) {
+    parts.push(allProps['db_chunk_' + i] || '');
+  }
+  return { version: Number(meta.version || 0), chunks: Number(meta.chunks || 0), data: parts.join('') };
+}
+
 function doPost(e) {
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var action = String(body.action || '');
+
+    // --- 1. Đọc bản chụp SQLite tập trung từ Cloud ---
+    if (action === 'db_pull') {
+      var props = PropertiesService.getScriptProperties();
+      var metaRaw = props.getProperty('db_meta');
+      if (!metaRaw) {
+        return jsonResponse({ ok: true, version: 0, empty: true });
+      }
+      var meta = JSON.parse(metaRaw);
+      var currentVersion = Number(meta.version || 0);
+      if (Number(body.sinceVersion || -1) === currentVersion) {
+        return jsonResponse({ ok: true, version: currentVersion, unchanged: true });
+      }
+      var snapshot = readCloudDb(props.getProperties());
+      return jsonResponse({ ok: true, version: snapshot.version, data: snapshot.data });
+    }
+
+    // --- 2. Ghi bản chụp SQLite tập trung có khóa Mutex & kiểm tra phiên bản chống ghi đè ---
+    if (action === 'db_push') {
+      var rawData = String(body.data || '');
+      if (rawData.length < 100 || rawData.length > DB_MAX_CHARS) {
+        return jsonResponse({ ok: false, error: 'Kích thước dữ liệu đồng bộ không hợp lệ' });
+      }
+      var lock = LockService.getScriptLock();
+      lock.waitLock(15000);
+      try {
+        var scriptProps = PropertiesService.getScriptProperties();
+        var allProps = scriptProps.getProperties();
+        var current = readCloudDb(allProps);
+        var baseVersion = Number(body.baseVersion || 0);
+
+        if (baseVersion !== current.version) {
+          return jsonResponse({
+            ok: false,
+            conflict: true,
+            version: current.version,
+            data: current.data
+          });
+        }
+
+        var newVersion = current.version + 1;
+        var chunkCount = Math.ceil(rawData.length / DB_CHUNK_SIZE);
+        var batch = {
+          db_meta: JSON.stringify({
+            version: newVersion,
+            chunks: chunkCount,
+            updatedAt: Date.now()
+          })
+        };
+        for (var i = 0; i < chunkCount; i++) {
+          batch['db_chunk_' + i] = rawData.slice(i * DB_CHUNK_SIZE, (i + 1) * DB_CHUNK_SIZE);
+        }
+        scriptProps.setProperties(batch, false);
+        for (var oldIdx = chunkCount; oldIdx < current.chunks; oldIdx++) {
+          scriptProps.deleteProperty('db_chunk_' + oldIdx);
+        }
+
+        return jsonResponse({ ok: true, version: newVersion });
+      } finally {
+        lock.releaseLock();
+      }
+    }
+
+    // --- 3. Gửi mã OTP 6 số thật qua Gmail ---
     var email = String(body.email || '').trim().toLowerCase();
     var cache = CacheService.getScriptCache();
 
@@ -86,6 +158,7 @@ function doPost(e) {
       return jsonResponse({ ok: true, token: token });
     }
 
+    // --- 4. Xác minh mã OTP 6 số ---
     if (action === 'verify') {
       var token = String(body.token || '').trim();
       var submitted = String(body.code || '').trim();
