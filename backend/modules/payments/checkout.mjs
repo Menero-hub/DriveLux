@@ -8,6 +8,8 @@ import { adminAudit } from '../audit/service.mjs';
 const openStatuses = ['PENDING_PAYMENT', 'CONFIRMED'];
 export const paymentTimings = ['BEFORE_PICKUP', 'AT_PICKUP'];
 export const paymentMethods = ['CASH', 'BANK_TRANSFER'];
+export const PICKUP_GRACE_MINUTES = 30;
+export const PICKUP_GRACE_MS = PICKUP_GRACE_MINUTES * 60000;
 export function paymentSummary(booking) {
     const amount = one("SELECT COALESCE(SUM(amount),0) AS amount FROM payments WHERE booking_id=? AND type='CHARGE' AND status='COMPLETED'", booking.id).amount;
     return {
@@ -27,10 +29,13 @@ function freshBooking(id) {
 function requireBookingRenter(user, booking) {
     if (accountRole(user) !== 'RENTER' || user.id !== booking.renter_id) fail(403, 'Chỉ người thuê của chuyến được chọn phương thức thanh toán');
 }
-function assertOpen(booking) {
+function assertOpen(booking, { allowLateOwner = false } = {}) {
     if (!openStatuses.includes(booking.status)) fail(409, 'Không thể thanh toán ở trạng thái chuyến hiện tại');
-    if (booking.payment_deadline && booking.status === 'PENDING_PAYMENT' && Date.parse(booking.payment_deadline) <= Date.now()) fail(409, 'Đã hết thời hạn thanh toán');
-    if (Date.parse(booking.start_at) + 2 * 3600000 < Date.now()) fail(409, 'Đã quá thời gian nhận xe, vui lòng liên hệ hỗ trợ');
+    const effectiveDeadline = booking.payment_deadline
+        ? (booking.payment_deadline === booking.start_at ? Date.parse(booking.start_at) + PICKUP_GRACE_MS : Date.parse(booking.payment_deadline))
+        : null;
+    if (!allowLateOwner && effectiveDeadline !== null && booking.status === 'PENDING_PAYMENT' && effectiveDeadline <= Date.now()) fail(409, 'Đã hết thời hạn thanh toán');
+    if (!allowLateOwner && Date.parse(booking.start_at) + PICKUP_GRACE_MS < Date.now()) fail(409, 'Đã quá thời gian nhận xe hơn 30 phút, vui lòng gọi hỗ trợ (liên hệ chủ xe) để chủ xe xác nhận nhận xe lại');
 }
 export function choosePayment(user, id, data) {
     return transaction(() => {
@@ -74,7 +79,7 @@ export function confirmReceipt(user, id, car, data) {
     return transaction(() => {
         const booking = freshBooking(id);
         if (accountRole(user) !== 'ADMIN' && !isOwnerOf(user, car)) fail(403, 'Chỉ chủ xe của chuyến hoặc quản trị viên được xác nhận đã nhận tiền');
-        assertOpen(booking);
+        assertOpen(booking, { allowLateOwner: true });
         if (booking.paid_at) return {alreadyProcessed: true};
         if (!paymentMethods.includes(booking.payment_method) || !booking.payment_timing) fail(409, 'Người thuê chưa chọn phương thức thanh toán');
         if (data.received !== true || !Number.isSafeInteger(data.amount) || data.amount !== booking.total_amount) fail(400, 'Cần xác nhận đã nhận đủ số tiền VND của chuyến');

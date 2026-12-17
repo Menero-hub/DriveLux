@@ -11,6 +11,7 @@ const answers = [
     { keys: ['chu xe', 'cho thue xe', 'dang xe', 'ky gui'], text: 'Muốn cho thuê xe, bạn vào mục Dành cho chủ xe, đăng ký hồ sơ rồi đăng xe với giá, tiền cọc, hạn bảo hiểm và đăng kiểm. Xe được quản trị viên duyệt trước khi hiển thị.' },
     { keys: ['gia', 'bao nhieu', 'phi', 'chi phi'], text: 'Giá thuê theo ngày hiển thị trên từng xe (cuối tuần có thể khác). Báo giá khi đặt tách riêng tiền thuê, phí dịch vụ, bảo hiểm, phí giao xe và tiền cọc, nên bạn biết chính xác tổng tiền trước khi gửi yêu cầu.' },
     { keys: ['thue xe', 'dat xe', 'cach thue', 'quy trinh', 'cach dat'], text: 'Thuê xe chỉ với 4 bước: 1) chọn xe và thời gian ở mục Khám phá xe; 2) bấm Đặt xe, hệ thống xác minh giấy phép lái xe và gửi yêu cầu; 3) chủ xe chấp nhận, bạn chọn cách thanh toán; 4) nhận xe, kiểm tra tình trạng và lên đường.' },
+    { keys: ['qua thoi gian', 'qua gio', 'tre gio', 'muon gio', 'goi ho tro', 'lien he chu xe', 'nhan xe lai'], text: 'Khách thuê được phép nhận xe trễ tối đa 30 phút sau giờ hẹn mà vẫn thanh toán và xác nhận nhận xe bình thường trên web. Khi quá thời gian nhận xe hơn 30 phút, bạn bấm nút "Gọi hỗ trợ · Chủ xe" trong Chi tiết chuyến thuê để liên lạc trực tiếp chủ xe, sau đó chủ xe có thể tự bấm "Xác nhận nhận xe lại" để kích hoạt chuyến đi.' },
     { keys: ['xin chao', 'chao', 'hello', 'hi', 'alo'], text: 'Xin chào! DriveLux có thể giúp gì cho bạn? Bạn chọn câu hỏi nhanh bên dưới hoặc nhập câu hỏi của mình nhé.' },
     { keys: ['cam on', 'thank'], text: 'Rất vui được hỗ trợ bạn. Chúc bạn có một hành trình thật vui!' }
 ];

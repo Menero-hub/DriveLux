@@ -60,10 +60,28 @@ export async function submitCancelBooking(form, data, type) {
 }
 export async function submitInspection(form, data, type) {
     await post(`/api/bookings/${data.id}/inspection`, {
-        type: data.type, mileage: Number(data.mileage), fuel: Number(data.fuel), notes: data.notes || '', licenseChecked: !!form.querySelector('[name="licenseChecked"]:checked')
+        type: data.type,
+        mileage: Number(data.mileage),
+        fuel: Number(data.fuel),
+        notes: data.notes || '',
+        licenseChecked: !!form.querySelector('[name="licenseChecked"]:checked'),
+        ownerSelfConfirm: !!form.querySelector('[name="ownerSelfConfirm"]:checked')
     });
     closeDialog();
     toast('Đã lưu xác nhận biên bản');
+    renderRoute();
+}
+export async function submitReconfirmPickup(form, data) {
+    await post(`/api/bookings/${form.dataset.id}/reconfirm-pickup`, {
+        mileage: Number(data.mileage),
+        fuel: Number(data.fuel),
+        notes: data.notes || '',
+        paymentMethod: data.paymentMethod || 'CASH',
+        paymentReceived: !!form.querySelector('[name="paymentReceived"]:checked'),
+        licenseChecked: !!form.querySelector('[name="licenseChecked"]:checked')
+    });
+    closeDialog();
+    toast('Đã xác nhận nhận xe lại và bắt đầu chuyến thuê');
     renderRoute();
 }
 export async function submitReview(form, data, type) {

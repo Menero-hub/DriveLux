@@ -13,11 +13,16 @@ import { plusMinutes } from '../../shared/datetime.mjs';
 import { settings } from '../settings/service.mjs';
 export function fullBooking(row) {
     const car = carById(row.car_id);
+    const carObj = carData(car);
     const renter = one('SELECT full_name,email,phone FROM users WHERE id=?', row.renter_id);
     const inspections = all('SELECT * FROM inspections WHERE booking_id=? ORDER BY id', row.id);
     const payments = all('SELECT id,type,amount,status,provider,created_at FROM payments WHERE booking_id=? ORDER BY id DESC', row.id);
     return {
-        ...row, paymentSummary: paymentSummary(row), car: carData(car), renter: {
+        ...row, paymentSummary: paymentSummary(row), car: carObj, ownerContact: {
+            fullName: carObj.ownerName || 'Chủ xe DriveLux',
+            phone: carObj.ownerPhone || '0900000001',
+            email: carObj.ownerEmail || ''
+        }, renter: {
             fullName: renter.full_name, email: renter.email, phone: renter.phone
         }, inspections, payments
     };

@@ -12,8 +12,9 @@ export function seedDatabase(db) {
         if (!db.prepare("SELECT 1 FROM users WHERE role='ADMIN'").get()) {
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < (production ? 14 : 10) || (production && (email === 'admin@drivelux.local' || password === 'Admin@123456')))
                 throw new Error('Configure a valid ADMIN_EMAIL and ADMIN_PASSWORD (14+ characters in production).');
+            const adminPhone = String(process.env.ADMIN_PHONE || '0900000001').trim();
             db.prepare('INSERT INTO users(full_name,email,phone,password_hash,role,is_owner,verified) VALUES (?,?,?,?,?,?,?)')
-                .run('Quản trị DriveLux', email, '', hashPassword(password), 'ADMIN', 0, 1);
+                .run('Quản trị DriveLux', email, adminPhone, hashPassword(password), 'ADMIN', 0, 1);
         }
         for (const [key, value] of Object.entries({
             serviceFeePercent: '5', insuranceFeePercent: '10', commissionPercent: '15', bookingBufferHours: '2', ownerApprovalMinutes: '120', paymentMinutes: '30', lateGraceMinutes: '30'

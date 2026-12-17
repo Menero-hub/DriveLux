@@ -22,9 +22,10 @@ export async function paymentDialog(id) {
     const {booking:b,bank} = await api(`/api/bookings/${Number(id)}/payment-options`);
     if (state.user?.role !== 'RENTER' || state.user.id !== b.renter_id) throw new Error('Chỉ người thuê của chuyến được chọn phương thức thanh toán');
     if (b.paid_at || b.payment_status === 'AWAITING_CONFIRMATION') return renderRoute();
+    const defaultAtPickup = b.payment_timing === 'AT_PICKUP' || Date.now() >= Date.parse(b.start_at);
     openDialog(renderTemplate('pages/payments/checkout-dialog', {
         id:b.id, carName:esc(`${b.car.brand} ${b.car.model}`), reference:esc(b.reference),
-        beforeChecked: b.payment_timing !== 'AT_PICKUP' ? 'checked' : '', pickupChecked: b.payment_timing === 'AT_PICKUP' ? 'checked' : '',
+        beforeChecked: !defaultAtPickup ? 'checked' : '', pickupChecked: defaultAtPickup ? 'checked' : '',
         cashChecked: b.payment_method !== 'BANK_TRANSFER' ? 'checked' : '', bankChecked: b.payment_method === 'BANK_TRANSFER' ? 'checked' : '',
         rental:money(b.base_price), fees:money(b.service_fee+b.insurance_fee), delivery:money(b.delivery_fee), deposit:money(b.deposit),total:money(b.total_amount), currencyBox:currencyBox(b.id)
     }),true,'modal-checkout');
@@ -39,8 +40,9 @@ export function updateInstructions(form) {
     target.innerHTML = `<strong>${icon(method==='CASH'?'wallet':'card',18)} ${methodLabel(method)}</strong><p>${text}</p>${method==='BANK_TRANSFER'?bankMarkup(form.bank,b.reference,b.total_amount):''}`;
 }
 export function paymentPanel(b, {renter, owner, admin}) {
-    const s = b.paymentSummary, active = ['PENDING_PAYMENT','CONFIRMED'].includes(b.status), canVerify = (owner || admin) && active && !b.paid_at && !!b.payment_method;
-    const canReport = renter && active && !b.paid_at && b.payment_method === 'BANK_TRANSFER' && b.payment_status !== 'AWAITING_CONFIRMATION' && s.bank.configured;
+    const s = b.paymentSummary, active = ['PENDING_PAYMENT','CONFIRMED'].includes(b.status), pastGrace = Date.now() > Date.parse(b.start_at) + 30 * 60000;
+    const canVerify = (owner || admin) && active && !b.paid_at && !!b.payment_method;
+    const canReport = renter && active && !pastGrace && !b.paid_at && b.payment_method === 'BANK_TRANSFER' && b.payment_status !== 'AWAITING_CONFIRMATION' && s.bank.configured;
     return `<section class="portal-card payment-status-panel"><div class="payment-panel-head"><h3>Phương thức và trạng thái</h3>${badge(paymentStatusLabel(s.status),s.status==='PAID'?'green':s.status==='AWAITING_CONFIRMATION'?'blue':'gold')}</div><div class="form-grid"><div><span class="label">Thời điểm thanh toán</span><strong>${timingLabel(s.timing)}</strong></div><div><span class="label">Phương thức thanh toán</span><strong>${methodLabel(s.method)}</strong></div></div><div class="payment-balance"><span>Đã nhận</span><strong>${money(s.paidAmount)}</strong><span>Còn phải thanh toán</span><strong>${money(['CANCELLED','EXPIRED','REJECTED'].includes(b.status)?0:s.remainingAmount)}</strong></div>${b.payment_method==='BANK_TRANSFER'&&active&&!b.paid_at?bankMarkup(s.bank,b.reference,b.total_amount):''}${s.note?`<p class="small muted"><span>Ghi chú đối soát</span>: <span translate="no">${esc(s.note)}</span></p>`:''}${b.payment_status==='AWAITING_CONFIRMATION'&&active?'<p class="payment-help">Đã nhận thông báo chuyển khoản. Giao dịch chưa được tính là đã thanh toán cho đến khi đối soát.</p>':''}${b.payment_timing==='AT_PICKUP'&&!b.paid_at&&active?'<p class="payment-help">Lịch xe đã được giữ. Vui lòng thanh toán đủ tiền thuê, phí và cọc trước khi nhận xe.</p>':''}<div class="payment-panel-actions">${canReport?`<button class="btn btn-primary btn-small" data-action="report-transfer" data-id="${b.id}">Tôi đã chuyển khoản</button>`:''}${canVerify?`<button class="btn btn-success btn-small" data-action="confirm-receipt" data-id="${b.id}">Xác nhận đã nhận tiền</button>`:''}${canVerify&&b.payment_status==='AWAITING_CONFIRMATION'?`<button class="btn btn-outline btn-small" data-action="reject-transfer" data-id="${b.id}">Chưa nhận được tiền</button>`:''}</div></section>`;
 }
 export async function receiptDialog(id, action) {

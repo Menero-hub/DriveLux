@@ -899,7 +899,7 @@ window.fetch = async function patchedFetch(input, init = {}) {
   return nativeFetch(input, init);
 };
 
-await import(BASE_PATH + '/js/main.js?v=1.8.4');
+await import(BASE_PATH + '/js/main.js?v=1.8.5');
 `;
 writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 
@@ -907,8 +907,8 @@ writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 const rawHtml = readFileSync(join(root, 'frontend', 'html', 'index.html'), 'utf8');
 const buildEntryHtml = () => rawHtml
     .replace('href="/picture/branding/favicon.svg"', `href="${configuredBase}/picture/branding/favicon.svg"`)
-    .replace(/href="\/css\/main\.css\?v=[^"]+"/, `href="${configuredBase}/css/main.css?v=1.8.4"`)
-    .replace(/<script type="module" src="\/js\/main\.js\?v=[^"]+"><\/script>/, `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.4"></script>`);
+    .replace(/href="\/css\/main\.css\?v=[^"]+"/, `href="${configuredBase}/css/main.css?v=1.8.5"`)
+    .replace(/<script type="module" src="\/js\/main\.js\?v=[^"]+"><\/script>/, `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.5"></script>`);
 
 const finalHtml = buildEntryHtml();
 writeFileSync(join(outDir, 'index.html'), finalHtml, 'utf8');
