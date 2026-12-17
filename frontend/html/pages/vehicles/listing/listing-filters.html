@@ -1,9 +1,10 @@
 <aside class="filter-panel">
 <h3>{{iconFilter}} Bộ lọc tìm kiếm</h3>
-<form data-form="filters">
-<div class="filter-block">
-<label class="label">Từ khóa</label>
-<input name="q" class="field" placeholder="Ví dụ: Toyota, CX-5..." value="{{escContent}}" />
+<form data-form="filters" autocomplete="off">
+<div class="filter-block search-suggest-wrap">
+<label class="label" for="filter-keyword">Từ khóa / Tên xe</label>
+<input id="filter-keyword" name="q" class="field" data-search-input placeholder="Gõ tên xe, hãng, loại (VD: CX-5, VF8, C200...)" value="{{escContent}}" autocomplete="off" />
+<div class="search-suggest-dropdown" id="search-suggest-box" hidden></div>
 </div>
 <div class="filter-block">
 <label class="label">Địa điểm</label>
@@ -18,6 +19,11 @@
 <label class="label">Loại xe</label>
 <select name="category" class="field">
 <option value="">Tất cả loại xe</option>{{content04}}</select>
+</div>
+<div class="filter-block">
+<label class="label">Nhiên liệu</label>
+<select name="fuel" class="field">
+<option value="">Tất cả nhiên liệu</option>{{fuelOptions}}</select>
 </div>
 <div class="filter-block">
 <label class="label">Số chỗ tối thiểu</label>

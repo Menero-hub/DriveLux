@@ -7,6 +7,42 @@ import { nowISO } from '../../shared/datetime.mjs';
 import { adminAudit } from '../audit/service.mjs';
 import { cleanupExpired } from '../../jobs/expire-reservations.mjs';
 import { fullBooking } from '../bookings/service.mjs';
+
+function validCarImageSource(value) {
+    if (typeof value !== 'string') return '';
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    if (/^data:image\/(webp|jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+        if (trimmed.length > 260000) fail(400, 'Ảnh tải lên quá lớn, vui lòng chọn ảnh nhỏ hơn');
+        return trimmed;
+    }
+    const clean = safeText(trimmed, 300);
+    if (
+        clean.startsWith('/assets/cars/') ||
+        clean.startsWith('/picture/cars/') ||
+        clean.startsWith('/picture/placeholders/') ||
+        /^https:\/\/images\.unsplash\.com\//.test(clean)
+    ) {
+        return clean;
+    }
+    fail(400, 'Nguồn ảnh không được hỗ trợ');
+}
+
+function normalizeUploadedGallery(d, brand, model) {
+    const rawList = Array.isArray(d.images) && d.images.length
+        ? d.images
+        : (d.image ? [d.image] : []);
+    if (rawList.length > 4) fail(400, 'Tối đa 4 ảnh cho mỗi xe');
+    const urls = rawList.map(validCarImageSource).filter(Boolean);
+    const cover = urls[0] || '/picture/placeholders/car-1.svg';
+    const gallery = urls.map((url, idx) => ({
+        url,
+        caption: `${brand} ${model} - Ảnh ${idx + 1}`,
+        sortOrder: idx
+    }));
+    return { cover, gallery };
+}
+
 export async function handleOwnerRoutes(req, res, url) {
     const pathname = url.pathname, method = req.method;
     if (method === 'POST' && pathname === '/api/owner/onboard') {
@@ -48,13 +84,15 @@ export async function handleOwnerRoutes(req, res, url) {
         const insurance = safeText(d.insuranceExpiry, 10), inspection = safeText(d.inspectionExpiry, 10);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(insurance) || !/^\d{4}-\d{2}-\d{2}$/.test(inspection) || insurance < nowISO().slice(0, 10) || inspection < nowISO().slice(0, 10))
             fail(400, 'Giấy tờ phải còn hạn sử dụng');
-        let img = safeText(d.image, 300);
-        if (img && !img.startsWith('/assets/cars/') && !img.startsWith('/picture/cars/') && !img.startsWith('/picture/placeholders/') && !/^https:\/\/images\.unsplash\.com\//.test(img))
-            fail(400, 'Nguồn ảnh không được hỗ trợ');
-        if (!img)
-            img = '/picture/placeholders/car-1.svg';
+        const { cover, gallery } = normalizeUploadedGallery(d, brand, model);
         const features = Array.isArray(d.features) ? JSON.stringify(d.features.map(v => safeText(v, 50)).slice(0, 12)) : '[]';
-        const id = Number(run(`INSERT INTO cars(owner_id,brand,model,year,category,seats,transmission,fuel,city,location,description,image,price_day,weekend_price,deposit,km_limit,instant_book,delivery_fee,status,insurance_expiry,inspection_expiry,features) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',?,?,?)`, u.id, brand, model, year, safeText(d.category, 50) || 'SUV', seats, d.transmission, d.fuel, city, location, description, img, price, weekend, deposit, km, Number(!!d.instantBook), delivery, insurance, inspection, features).lastInsertRowid);
+        const id = transaction(() => {
+            const carId = Number(run(`INSERT INTO cars(owner_id,brand,model,year,category,seats,transmission,fuel,city,location,description,image,price_day,weekend_price,deposit,km_limit,instant_book,delivery_fee,status,insurance_expiry,inspection_expiry,features) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'PENDING',?,?,?)`, u.id, brand, model, year, safeText(d.category, 50) || 'SUV', seats, d.transmission, d.fuel, city, location, description, cover, price, weekend, deposit, km, Number(!!d.instantBook), delivery, insurance, inspection, features).lastInsertRowid);
+            for (const item of gallery) {
+                run('INSERT INTO car_images(car_id,url,caption,sort_order) VALUES(?,?,?,?)', carId, item.url, item.caption, item.sortOrder);
+            }
+            return carId;
+        });
         adminAudit(u, 'CAR_SUBMITTED', id);
         return send(res, 201, {
             car: carData(carById(id), u)
@@ -78,6 +116,27 @@ export async function handleOwnerRoutes(req, res, url) {
             fail(400, 'Giá thuê hoặc chính sách xe không hợp lệ');
         run('UPDATE cars SET price_day=?,weekend_price=?,deposit=?,km_limit=?,delivery_fee=?,instant_book=? WHERE id=?', price, weekend, deposit, km, delivery, d.instantBook ? 1 : 0, car.id);
         adminAudit(u, 'CAR_PRICING_UPDATED', car.id, `Giá ngày ${car.price_day} -> ${price}`);
+        return send(res, 200, {
+            car: carData(carById(car.id), u)
+        });
+    }
+    const ownerPhotosMatch = pathname.match(/^\/api\/owner\/cars\/(\d+)\/photos$/);
+    if (method === 'POST' && ownerPhotosMatch) {
+        const u = requireOwner(req), car = carById(Number(ownerPhotosMatch[1]));
+        if (!car || !isOwnerOf(u, car))
+            fail(403, 'Không có quyền quản lý xe');
+        const d = await body(req);
+        if (!Array.isArray(d.images) || !d.images.length)
+            fail(400, 'Vui lòng tải lên ít nhất 1 ảnh xe');
+        const { cover, gallery } = normalizeUploadedGallery(d, car.brand, car.model);
+        transaction(() => {
+            run('UPDATE cars SET image=? WHERE id=?', cover, car.id);
+            run('DELETE FROM car_images WHERE car_id=?', car.id);
+            for (const item of gallery) {
+                run('INSERT INTO car_images(car_id,url,caption,sort_order) VALUES(?,?,?,?)', car.id, item.url, item.caption, item.sortOrder);
+            }
+        });
+        adminAudit(u, 'CAR_PHOTOS_UPDATED', car.id, `${gallery.length} ảnh`);
         return send(res, 200, {
             car: carData(carById(car.id), u)
         });

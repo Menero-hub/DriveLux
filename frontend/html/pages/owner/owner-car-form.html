@@ -1,6 +1,6 @@
 <div class="portal-card">
 <h3>Thông tin xe cho thuê</h3>
-<p class="muted" style="margin-bottom:18px">Xe mới sẽ ở trạng thái chờ quản trị viên duyệt. Vui lòng khai báo đúng thời hạn giấy tờ xe để được duyệt đăng.</p>
+<p class="muted" style="margin-bottom:18px">Xe mới sẽ ở trạng thái chờ quản trị viên duyệt. Vui lòng tải ảnh thực tế của xe và khai báo đúng thời hạn giấy tờ để được duyệt nhanh.</p>
 <form data-form="new-car">
 <div class="form-grid">
 <div class="field-group">
@@ -76,9 +76,19 @@
 <input name="inspectionExpiry" type="date" class="field" required min="{{nextDateContent4}}" value="2028-12-31" />
 </div>
 <div class="field-group" style="grid-column:1/-1">
+<label class="label">Hình ảnh thực tế của xe (Tối đa 4 ảnh — Ảnh đầu tiên làm ảnh đại diện)</label>
+<div class="photo-uploader">
+  <label class="photo-dropzone">
+    <input type="file" accept="image/jpeg,image/png,image/webp" multiple data-car-photo-input hidden />
+    <span class="photo-dropzone-title">+ Chọn ảnh xe từ máy tính / điện thoại</span>
+    <span class="photo-dropzone-sub">Hỗ trợ JPG, PNG, WebP · Tự động tối ưu kích thước sắc nét (tối đa 4 ảnh)</span>
+  </label>
+  <div class="photo-preview-grid" data-photo-preview></div>
+</div>
+</div>
+<div class="field-group" style="grid-column:1/-1">
 <label class="label">Mô tả xe</label>
-<textarea name="description" class="field" placeholder="Mô tả trải nghiệm và tiện nghi của xe...">
-</textarea>
+<textarea name="description" class="field" placeholder="Mô tả trải nghiệm và tiện nghi của xe..."></textarea>
 </div>
 </div>
 <label class="checkbox-line">

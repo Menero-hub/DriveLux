@@ -7,6 +7,30 @@ import { availableCar, validDates } from '../bookings/availability.mjs';
 import { fail, send } from '../../http/response.mjs';
 import { accountRole, isOwnerOf, userFrom } from '../auth/service.mjs';
 import { quote } from '../bookings/pricing.mjs';
+
+function normalizeSearchText(value) {
+    return String(value || '')
+        .toLowerCase()
+        .replace(/đ/g, 'd')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+}
+
+function matchesSearchQuery(car, rawQuery) {
+    const qNorm = normalizeSearchText(String(rawQuery || '').slice(0, 100));
+    if (!qNorm) return true;
+    const tokens = qNorm.split(/\s+/).filter(Boolean);
+    const qCompact = tokens.join('');
+    const fuelExtra = car.fuel === 'Điện' ? 'xe dien ev electric' : car.fuel === 'Xăng' ? 'may xang' : car.fuel === 'Dầu' ? 'may dau diesel' : '';
+    const haystack = normalizeSearchText(
+        `${car.brand} ${car.model} ${car.category} ${car.city} ${car.location} ${car.fuel} ${fuelExtra} ${car.transmission} ${car.seats} cho ${car.year}`
+    );
+    const compact = haystack.replace(/\s+/g, '');
+    return compact.includes(qCompact) || tokens.every(tok => haystack.includes(tok) || compact.includes(tok));
+}
+
 export async function handleVehiclesRoutes(req, res, url) {
     const pathname = url.pathname, method = req.method;
     if (method === 'GET' && pathname === '/api/cars') {
@@ -47,16 +71,15 @@ export async function handleVehiclesRoutes(req, res, url) {
             conditions.push('c.price_day<=?');
             args.push(integer(params.get('maxPrice')));
         }
-        if (params.get('q')) {
-            conditions.push('(c.brand LIKE ? OR c.model LIKE ? OR c.location LIKE ?)');
-            const q = `%${params.get('q').slice(0, 100)}%`;
-            args.push(q, q, q);
-        }
         const sorts = {
             priceAsc: 'c.price_day ASC', priceDesc: 'c.price_day DESC', newest: 'c.id DESC', popular: '(SELECT COUNT(*) FROM bookings b WHERE b.car_id=c.id) DESC'
         };
         const sort = sorts[params.get('sort')] || 'c.id ASC';
         let results = all(`${carRowSql} WHERE ${conditions.join(' AND ')} ORDER BY ${sort}`, ...args);
+        if (params.get('q')) {
+            const rawQ = params.get('q');
+            results = results.filter(c => matchesSearchQuery(c, rawQ));
+        }
         if (params.get('start') && params.get('end')) {
             const { startAt, endAt } = validDates(params.get('start'), params.get('end'));
             results = results.filter(c => availableCar(c, startAt, endAt));

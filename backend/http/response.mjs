@@ -13,7 +13,7 @@ export async function body(req) {
     let chunks = [], size = 0;
     for await (const c of req) {
         size += c.length;
-        if (size > 250000)
+        if (size > 1500000)
             fail(413, 'Dữ liệu quá lớn');
         chunks.push(c);
     }

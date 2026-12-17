@@ -8,8 +8,14 @@ import { selectGalleryImage } from '../components/gallery.js';
 import { refreshQuote } from '../pages/vehicles/detail.js';
 import { formHandlers } from './forms/index.js';
 import { renderRoute } from '../core/router.js';
+import { hideSearchSuggestions, refreshListingLive, updateSearchSuggestions } from '../pages/vehicles/listing.js';
+import { handlePhotoInputChange } from '../pages/owner/photos.js';
+let searchDebounceTimer = null;
 export function bindEvents() {
     document.addEventListener('click', async (event) => {
+        if (!event.target.closest('.search-suggest-wrap')) {
+            hideSearchSuggestions();
+        }
         const overlay = event.target.closest('[data-overlay]');
         if (overlay && event.target === overlay) {
             closeDialog();
@@ -96,11 +102,46 @@ export function bindEvents() {
     document.addEventListener('touchcancel', () => { state.galleryTouch = null; }, {
         passive: true
     });
+    document.addEventListener('focusin', event => {
+        if (event.target.matches('[data-search-input]')) {
+            updateSearchSuggestions(event.target.value);
+        }
+    });
+    document.addEventListener('input', event => {
+        if (event.target.matches('[data-search-input]')) {
+            updateSearchSuggestions(event.target.value);
+            const filterForm = event.target.closest('form[data-form="filters"]');
+            if (filterForm) {
+                clearTimeout(searchDebounceTimer);
+                searchDebounceTimer = setTimeout(() => {
+                    refreshListingLive(filterForm, { pushHistory: false });
+                }, 200);
+            }
+        }
+    });
     document.addEventListener('change', event => {
+        if (event.target.matches('[data-car-photo-input]')) {
+            handlePhotoInputChange(event.target);
+            return;
+        }
         if (event.target.closest('form[data-form="payment-choice"]') && event.target.matches('[name="timing"],[name="method"]')) updateInstructions(event.target.form);
         if (event.target.closest('form[data-form="book"]'))
             refreshQuote();
+        const filterForm = event.target.closest('form[data-form="filters"]');
+        if (filterForm && (event.target.matches('select') || event.target.matches('input[type="datetime-local"]'))) {
+            if (event.target.matches('input[type="datetime-local"]')) {
+                const s = filterForm.elements.start?.value, e = filterForm.elements.end?.value;
+                if ((s && !e) || (!s && e)) return;
+            }
+            refreshListingLive(filterForm, { pushHistory: true });
+            return;
+        }
         if (event.target.matches('[data-sort]')) {
+            const activeFilterForm = document.querySelector('form[data-form="filters"]');
+            if (activeFilterForm) {
+                refreshListingLive(activeFilterForm, { pushHistory: true });
+                return;
+            }
             const qs = new URLSearchParams(location.search);
             qs.set('sort', event.target.value);
             qs.delete('page');

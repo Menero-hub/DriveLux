@@ -244,7 +244,7 @@ export const send = (res, status, data) => {
 };
 export async function body(req) {
     const raw = typeof req._bodyText === 'string' ? req._bodyText : '';
-    if (raw.length > 250000) fail(413, 'Dữ liệu quá lớn');
+    if (raw.length > 1500000) fail(413, 'Dữ liệu quá lớn');
     try {
         return JSON.parse(raw || '{}');
     } catch {
@@ -899,7 +899,7 @@ window.fetch = async function patchedFetch(input, init = {}) {
   return nativeFetch(input, init);
 };
 
-await import(BASE_PATH + '/js/main.js?v=1.8.3');
+await import(BASE_PATH + '/js/main.js?v=1.8.4');
 `;
 writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 
@@ -907,8 +907,8 @@ writeFileSync(join(outDir, 'pages-boot.js'), bootCode.trimStart(), 'utf8');
 const rawHtml = readFileSync(join(root, 'frontend', 'html', 'index.html'), 'utf8');
 const buildEntryHtml = () => rawHtml
     .replace('href="/picture/branding/favicon.svg"', `href="${configuredBase}/picture/branding/favicon.svg"`)
-    .replace(/href="\/css\/main\.css\?v=[^"]+"/, `href="${configuredBase}/css/main.css?v=1.8.3"`)
-    .replace(/<script type="module" src="\/js\/main\.js\?v=[^"]+"><\/script>/, `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.3"></script>`);
+    .replace(/href="\/css\/main\.css\?v=[^"]+"/, `href="${configuredBase}/css/main.css?v=1.8.4"`)
+    .replace(/<script type="module" src="\/js\/main\.js\?v=[^"]+"><\/script>/, `<script type="module" src="${configuredBase}/pages-boot.js?v=1.8.4"></script>`);
 
 const finalHtml = buildEntryHtml();
 writeFileSync(join(outDir, 'index.html'), finalHtml, 'utf8');
